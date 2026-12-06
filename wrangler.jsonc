@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "menthor-panel",
+  "compatibility_date": "2026-12-06",
+  "main": "worker/index.ts",
+  "upload_source_maps": true,
+  // Dashboard'da (Workers -> Settings -> Variables and Secrets) tanımlı
+  // değişkenlerin deploy sırasında silinmesini engeller.
+  "keep_vars": true,
+  "assets": {
+    // `npm run build` çıktısı.
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // SPA: eşleşmeyen yollar index.html döner (ör. /students/123).
+    "not_found_handling": "single-page-application",
+    // Sadece /panel/* istekleri Worker'a (proxy) gitsin; gerisi statik dosya olarak sunulur.
+    "run_worker_first": ["/panel/*"]
+  }
+  // NOT: BACKEND_URL burada tutulmaz. Cloudflare dashboard'da
+  // Workers -> Settings -> Variables and Secrets altında tanımlanır.
+}

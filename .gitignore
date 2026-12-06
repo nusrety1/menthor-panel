@@ -8,3 +8,5 @@ dist-ssr
 *.log
 .vite
 coverage
+.wrangler
+.dev.vars
