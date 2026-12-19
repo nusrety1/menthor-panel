@@ -1,294 +1,225 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
-import { Alert } from '../../components/ui/Alert'
+import { useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
-import { EmptyState } from '../../components/ui/EmptyState'
-import { Input } from '../../components/ui/Input'
+import { FilterBar, FilterSelect } from '../../components/ui/FilterBar'
+import { ListStatus } from '../../components/ui/ListStatus'
 import { Pagination } from '../../components/ui/Pagination'
-import { Select } from '../../components/ui/Select'
-import { Spinner } from '../../components/ui/Spinner'
+import { SearchInput } from '../../components/ui/SearchInput'
 import { TableWrapper, Td, Th } from '../../components/ui/Table'
-import { SearchIcon } from '../../components/ui/icons'
-import { useDebouncedValue } from '../../hooks/useDebouncedValue'
-import { normalizeApiError } from '../../lib/api'
-import { formatDate, formatNumber, formatText } from '../../utils/format'
+import { PlusIcon } from '../../components/ui/icons'
+import { useAuth } from '../auth/useAuth'
+import { useUrlFilters } from '../../hooks/useUrlFilters'
+import type { PanelStudent } from '../../types/panel'
+import { formatDate, formatNumber } from '../../utils/format'
 import {
+  affiliationLabels,
   educationLevelLabels,
   educationLevelOptions,
   labelFor,
+  optionsOf,
   userStatusLabels,
   userStatusOptions,
   userStatusTones,
 } from '../../utils/labels'
+import { useOrganizationOptions } from '../organizations/organizations.queries'
+import { CreateStudentModal } from './CreateStudentModal'
+import { StudentQuickViewModal } from './StudentQuickViewModal'
 import { useStudentsQuery } from './students.queries'
 
-const PER_PAGE_OPTIONS = [15, 25, 50, 100]
-const DEFAULT_PER_PAGE = 15
+const FILTER_KEYS = ['status', 'education_level', 'affiliation', 'organization_id', 'master_id'] as const
 
-function readPositiveInt(value: string | null, fallback: number): number {
-  const parsed = Number(value)
+/** Who the student is attached to: organization, educators, or nobody. */
+export function AffiliationCell({ student }: { student: PanelStudent }) {
+  const masters = student.masters ?? []
 
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : fallback
+  if (!student.organization && masters.length === 0) {
+    return <Badge>Bağımsız</Badge>
+  }
+
+  return (
+    <div className="flex max-w-60 flex-col items-start gap-1">
+      {student.organization ? <Badge tone="brand">{student.organization.name}</Badge> : null}
+      {masters.map((master) => (
+        <Link
+          key={master.roster_id}
+          to={`/masters/${master.id}?tab=students`}
+          onClick={(event) => event.stopPropagation()}
+          className="text-xs text-emerald-700 hover:text-emerald-800"
+        >
+          {master.name} · No {master.student_number}
+        </Link>
+      ))}
+    </div>
+  )
 }
 
 export function StudentListPage() {
-  const [searchParams, setSearchParams] = useSearchParams()
+  const filters = useUrlFilters(FILTER_KEYS)
+  const { values } = filters
+  const [quickViewId, setQuickViewId] = useState<number | null>(null)
+  const { isSuperAdmin } = useAuth()
+  const [isCreateOpen, setCreateOpen] = useState(false)
 
-  const page = readPositiveInt(searchParams.get('page'), 1)
-  const perPage = readPositiveInt(searchParams.get('per_page'), DEFAULT_PER_PAGE)
-  const search = searchParams.get('search') ?? ''
-  const status = searchParams.get('status') ?? ''
-  const educationLevel = searchParams.get('education_level') ?? ''
-
-  const [searchInput, setSearchInput] = useState(() => searchParams.get('search') ?? '')
-  const debouncedSearch = useDebouncedValue(searchInput, 400)
-
-  const applyParam = useCallback(
-    (key: string, value: string, resetPage = true) => {
-      setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev)
-
-          if (value) {
-            next.set(key, value)
-          } else {
-            next.delete(key)
-          }
-
-          if (resetPage) {
-            next.delete('page')
-          }
-
-          return next
-        },
-        { replace: true },
-      )
-    },
-    [setSearchParams],
-  )
-
-  useEffect(() => {
-    if (debouncedSearch === search) {
-      return
-    }
-
-    applyParam('search', debouncedSearch)
-  }, [debouncedSearch, search, applyParam])
-
-  const filters = useMemo(
+  const params = useMemo(
     () => ({
-      page,
-      per_page: perPage,
-      search: search || undefined,
-      status: status || undefined,
-      education_level: educationLevel || undefined,
+      page: filters.page,
+      per_page: filters.perPage,
+      search: filters.search || undefined,
+      status: values.status || undefined,
+      education_level: values.education_level || undefined,
+      affiliation: values.affiliation || undefined,
+      organization_id: values.organization_id ? Number(values.organization_id) : undefined,
+      master_id: values.master_id ? Number(values.master_id) : undefined,
     }),
-    [page, perPage, search, status, educationLevel],
+    [filters.page, filters.perPage, filters.search, values],
   )
 
-  const { data, isPending, isError, error, isFetching } = useStudentsQuery(filters)
-
-  const hasFilters = Boolean(search || status || educationLevel)
-
-  const clearFilters = useCallback(() => {
-    setSearchInput('')
-    setSearchParams(
-      (prev) => {
-        const next = new URLSearchParams(prev)
-        next.delete('search')
-        next.delete('status')
-        next.delete('education_level')
-        next.delete('page')
-
-        return next
-      },
-      { replace: true },
-    )
-  }, [setSearchParams])
+  const { data, isPending, isError, error, isFetching } = useStudentsQuery(params)
+  const { data: organizations = [] } = useOrganizationOptions()
 
   const students = data?.data ?? []
   const paginate = data?.meta?.paginate
-  const showLoading = !isError && isPending
-  const showEmpty = !isError && !isPending && students.length === 0
 
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-slate-500">
           {paginate
             ? `${formatNumber(paginate.total)} öğrenci bulundu.`
-            : 'Öğrenci hesaplarını arayın, filtreleyin ve inceleyin.'}
+            : 'Uygulamayı kullanan tüm öğrenci hesapları: bağımsız olanlar ve bir kuruma ya da eğitimciye bağlı olanlar.'}
+          {isFetching && !isPending ? <span className="ml-2 text-xs text-slate-400">Güncelleniyor…</span> : null}
         </p>
-        {isFetching && !isPending ? (
-          <span className="text-xs text-slate-400">Güncelleniyor…</span>
+        {isSuperAdmin ? (
+          <Button leftIcon={<PlusIcon />} onClick={() => setCreateOpen(true)}>
+            Yeni öğrenci
+          </Button>
         ) : null}
       </div>
 
-      <Card className="p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative lg:w-72">
-            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
-              <SearchIcon />
-            </span>
-            <Input
-              id="student-search"
-              aria-label="Öğrenci ara"
-              placeholder="İsim veya e-posta ara"
-              className="pl-9"
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-            />
-          </div>
+      <FilterBar
+        hasFilters={filters.hasFilters}
+        onClear={filters.clear}
+        perPage={filters.perPage}
+        onPerPageChange={(value) => filters.setParam('per_page', value)}
+      >
+        <SearchInput
+          id="student-search"
+          placeholder="İsim veya e-posta ara"
+          value={filters.searchInput}
+          onChange={filters.setSearchInput}
+        />
+        <FilterSelect
+          id="affiliation-filter"
+          label="Bağlılık"
+          allLabel="Tüm öğrenciler"
+          value={values.affiliation}
+          onChange={(value) => filters.setParam('affiliation', value)}
+          options={optionsOf(affiliationLabels)}
+        />
+        <FilterSelect
+          id="organization-filter"
+          label="Kurum"
+          allLabel="Tüm kurumlar"
+          value={values.organization_id}
+          onChange={(value) => filters.setParam('organization_id', value)}
+          options={organizations.map((organization) => ({ value: organization.id, label: organization.name }))}
+        />
+        <FilterSelect
+          id="status-filter"
+          label="Durum"
+          allLabel="Tüm durumlar"
+          value={values.status}
+          onChange={(value) => filters.setParam('status', value)}
+          options={userStatusOptions}
+        />
+        <FilterSelect
+          id="education-filter"
+          label="Sınıf veya hedef"
+          allLabel="Tüm sınıf/hedefler"
+          value={values.education_level}
+          onChange={(value) => filters.setParam('education_level', value)}
+          options={educationLevelOptions}
+        />
+        {values.master_id ? (
+          <Button variant="secondary" size="sm" onClick={() => filters.setParam('master_id', '')}>
+            Eğitimci filtresini kaldır
+          </Button>
+        ) : null}
+      </FilterBar>
 
-          <Select
-            id="status-filter"
-            aria-label="Durum"
-            className="lg:w-44"
-            value={status}
-            onChange={(event) => applyParam('status', event.target.value)}
-          >
-            <option value="">Tüm durumlar</option>
-            {userStatusOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-
-          <Select
-            id="education-filter"
-            aria-label="Sınıf veya hedef"
-            className="lg:w-48"
-            value={educationLevel}
-            onChange={(event) => applyParam('education_level', event.target.value)}
-          >
-            <option value="">Tüm sınıf/hedefler</option>
-            {educationLevelOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-
-          <Select
-            id="per-page"
-            aria-label="Sayfa boyutu"
-            className="lg:w-36"
-            value={String(perPage)}
-            onChange={(event) => applyParam('per_page', event.target.value)}
-          >
-            {PER_PAGE_OPTIONS.map((size) => (
-              <option key={size} value={size}>
-                {size} / sayfa
-              </option>
-            ))}
-          </Select>
-
-          {hasFilters ? (
-            <Button variant="ghost" onClick={clearFilters} className="lg:ml-auto">
-              Filtreleri temizle
-            </Button>
-          ) : null}
-        </div>
+      <Card>
+        <ListStatus
+          isPending={isPending}
+          isError={isError}
+          error={error}
+          isEmpty={students.length === 0}
+          loadingLabel="Öğrenciler yükleniyor…"
+          emptyTitle="Öğrenci bulunamadı"
+          emptyDescription={
+            filters.hasFilters
+              ? 'Arama kriterlerinize uyan öğrenci yok. Filtreleri temizleyip tekrar deneyin.'
+              : 'Henüz kayıtlı öğrenci bulunmuyor.'
+          }
+        >
+          <TableWrapper>
+            <table className="min-w-full divide-y divide-slate-200 text-sm">
+              <thead className="bg-slate-50">
+                <tr>
+                  <Th>Öğrenci</Th>
+                  <Th>Durum</Th>
+                  <Th>Sınıf / Hedef</Th>
+                  <Th>Kurum / Eğitimci</Th>
+                  <Th className="text-right">Görüşme</Th>
+                  <Th className="text-right">Sınav</Th>
+                  <Th>Kayıt tarihi</Th>
+                  <Th />
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {students.map((student) => (
+                  <tr
+                    key={student.id}
+                    className="cursor-pointer transition-colors hover:bg-slate-50"
+                    onClick={() => setQuickViewId(student.id)}
+                  >
+                    <Td>
+                      <span className="font-medium text-slate-900">{student.name}</span>
+                      <p className="text-xs text-slate-500">{student.email}</p>
+                    </Td>
+                    <Td>
+                      <Badge tone={userStatusTones[student.status]}>{labelFor(userStatusLabels, student.status)}</Badge>
+                    </Td>
+                    <Td>{labelFor(educationLevelLabels, student.education_level)}</Td>
+                    <Td>
+                      <AffiliationCell student={student} />
+                    </Td>
+                    <Td className="text-right tabular-nums">{formatNumber(student.conversations_count)}</Td>
+                    <Td className="text-right tabular-nums">{formatNumber(student.exams_count)}</Td>
+                    <Td className="whitespace-nowrap text-slate-500">{formatDate(student.created_at)}</Td>
+                    <Td className="text-right whitespace-nowrap">
+                      <Link
+                        to={`/students/${student.id}`}
+                        onClick={(event) => event.stopPropagation()}
+                        className="font-medium text-brand-700 hover:text-brand-800"
+                      >
+                        Profil
+                      </Link>
+                    </Td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableWrapper>
+          {paginate ? <Pagination meta={paginate} onPageChange={filters.setPage} /> : null}
+        </ListStatus>
       </Card>
 
-      {isError ? (
-        <Alert>{normalizeApiError(error).message}</Alert>
-      ) : (
-        <Card>
-          {showLoading ? (
-            <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
-              <Spinner className="size-5 text-brand-600" />
-              Öğrenciler yükleniyor…
-            </div>
-          ) : null}
-
-          {showEmpty ? (
-            <EmptyState
-              title="Öğrenci bulunamadı"
-              description={
-                hasFilters
-                  ? 'Arama kriterlerinize uyan öğrenci yok. Filtreleri temizleyip tekrar deneyin.'
-                  : 'Henüz kayıtlı öğrenci bulunmuyor.'
-              }
-              action={
-                hasFilters ? (
-                  <Button variant="secondary" size="sm" onClick={clearFilters}>
-                    Filtreleri temizle
-                  </Button>
-                ) : undefined
-              }
-            />
-          ) : null}
-
-          {students.length > 0 ? (
-            <>
-              <TableWrapper>
-                <table className="min-w-full divide-y divide-slate-200 text-sm">
-                  <thead className="bg-slate-50">
-                    <tr>
-                      <Th>Öğrenci</Th>
-                      <Th>Durum</Th>
-                      <Th>Sınıf / Hedef</Th>
-                      <Th className="text-right">Yaş</Th>
-                      <Th>Kurum</Th>
-                      <Th className="text-right">Görüşme</Th>
-                      <Th>Kayıt tarihi</Th>
-                      <Th />
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {students.map((student) => (
-                      <tr key={student.id} className="transition-colors hover:bg-slate-50">
-                        <Td>
-                          <Link
-                            to={`/students/${student.id}`}
-                            className="font-medium text-slate-900 hover:text-brand-700"
-                          >
-                            {student.name}
-                          </Link>
-                          <p className="text-xs text-slate-500">{student.email}</p>
-                        </Td>
-                        <Td>
-                          <Badge tone={userStatusTones[student.status]}>
-                            {labelFor(userStatusLabels, student.status)}
-                          </Badge>
-                        </Td>
-                        <Td>{labelFor(educationLevelLabels, student.education_level)}</Td>
-                        <Td className="text-right tabular-nums">{formatText(student.age)}</Td>
-                        <Td>{student.organization?.name ?? '—'}</Td>
-                        <Td className="text-right tabular-nums">
-                          {formatNumber(student.conversations_count)}
-                        </Td>
-                        <Td className="whitespace-nowrap text-slate-500">
-                          {formatDate(student.created_at)}
-                        </Td>
-                        <Td className="text-right">
-                          <Link
-                            to={`/students/${student.id}`}
-                            className="font-medium text-brand-700 hover:text-brand-800"
-                          >
-                            Detay
-                          </Link>
-                        </Td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </TableWrapper>
-
-              {paginate ? (
-                <Pagination
-                  meta={paginate}
-                  onPageChange={(nextPage) => applyParam('page', String(nextPage), false)}
-                />
-              ) : null}
-            </>
-          ) : null}
-        </Card>
-      )}
+      {quickViewId !== null ? (
+        <StudentQuickViewModal studentId={quickViewId} onClose={() => setQuickViewId(null)} />
+      ) : null}
+      {isCreateOpen ? <CreateStudentModal onClose={() => setCreateOpen(false)} /> : null}
     </div>
   )
 }

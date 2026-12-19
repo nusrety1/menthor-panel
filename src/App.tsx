@@ -2,7 +2,13 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppLayout } from './components/layout/AppLayout'
 import { LoginPage } from './features/auth/LoginPage'
 import { ProtectedRoute } from './features/auth/ProtectedRoute'
+import { AccountListPage } from './features/accounts/AccountListPage'
+import { ExamListPage } from './features/content/ExamListPage'
+import { QuestionListPage } from './features/content/QuestionListPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
+import { MasterDetailPage } from './features/masters/MasterDetailPage'
+import { MasterListPage } from './features/masters/MasterListPage'
+import { OrganizationListPage } from './features/organizations/OrganizationListPage'
 import { StudentDetailPage } from './features/students/StudentDetailPage'
 import { StudentListPage } from './features/students/StudentListPage'
 
@@ -22,6 +28,12 @@ export function App() {
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="students" element={<StudentListPage />} />
         <Route path="students/:studentId" element={<StudentDetailPage />} />
+        <Route path="masters" element={<MasterListPage />} />
+        <Route path="masters/:masterId" element={<MasterDetailPage />} />
+        <Route path="exams" element={<ExamListPage />} />
+        <Route path="questions" element={<QuestionListPage />} />
+        <Route path="organizations" element={<OrganizationListPage />} />
+        <Route path="accounts" element={<AccountListPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

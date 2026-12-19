@@ -10,3 +10,6 @@ dist-ssr
 coverage
 .wrangler
 .dev.vars
+
+# Claude Code local config
+.claude/
