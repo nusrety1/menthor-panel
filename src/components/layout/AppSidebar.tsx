@@ -1,11 +1,26 @@
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../features/auth/useAuth'
 import { cn } from '../../utils/cn'
-import { CloseIcon, DashboardIcon, LogoutIcon, UsersIcon } from '../ui/icons'
+import {
+  AcademicCapIcon,
+  BuildingIcon,
+  CloseIcon,
+  DashboardIcon,
+  DocumentIcon,
+  LogoutIcon,
+  QuestionIcon,
+  ShieldIcon,
+  UsersIcon,
+} from '../ui/icons'
 
 const navigation = [
-  { to: '/dashboard', label: 'Panel', icon: DashboardIcon },
-  { to: '/students', label: 'Öğrenciler', icon: UsersIcon },
+  { to: '/dashboard', label: 'Panel', icon: DashboardIcon, superOnly: false },
+  { to: '/masters', label: 'Eğitimciler', icon: AcademicCapIcon, superOnly: false },
+  { to: '/students', label: 'Öğrenciler', icon: UsersIcon, superOnly: false },
+  { to: '/exams', label: 'Tüm Sınavlar', icon: DocumentIcon, superOnly: false },
+  { to: '/questions', label: 'Tüm Sorular', icon: QuestionIcon, superOnly: false },
+  { to: '/organizations', label: 'Kurumlar', icon: BuildingIcon, superOnly: true },
+  { to: '/accounts', label: 'Panel Kullanıcıları', icon: ShieldIcon, superOnly: true },
 ] as const
 
 function initialsOf(name: string): string {
@@ -21,7 +36,7 @@ function initialsOf(name: string): string {
 }
 
 export function AppSidebar({ onClose }: { onClose?: () => void }) {
-  const { user, logout } = useAuth()
+  const { user, logout, isSuperAdmin } = useAuth()
   const navigate = useNavigate()
 
   const handleLogout = async () => {
@@ -32,9 +47,16 @@ export function AppSidebar({ onClose }: { onClose?: () => void }) {
   return (
     <div className="flex h-full flex-col bg-slate-900">
       <div className="flex h-16 items-center gap-3 px-5">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-sm font-bold text-white">
-          M
-        </span>
+        <span
+          className="block size-10 shrink-0 rounded-xl bg-white bg-no-repeat shadow-sm ring-1 ring-black/5"
+          style={{
+            backgroundImage: "url('/menthor-logo.webp')",
+            backgroundSize: '88px 88px',
+            backgroundPosition: '-25px -15px',
+          }}
+          role="img"
+          aria-label="Menthor"
+        />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-white">Menthor</p>
           <p className="truncate text-xs text-slate-400">Yönetim Paneli</p>
@@ -52,7 +74,9 @@ export function AppSidebar({ onClose }: { onClose?: () => void }) {
       </div>
 
       <nav className="flex-1 space-y-1 px-3 py-4">
-        {navigation.map(({ to, label, icon: Icon }) => (
+        {navigation
+          .filter(({ superOnly }) => isSuperAdmin || !superOnly)
+          .map(({ to, label, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}

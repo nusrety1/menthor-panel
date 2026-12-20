@@ -14,6 +14,7 @@ import type {
   PanelStudentUpdatePayload,
 } from '../../types/panel'
 import { educationLevelOptions, userStatusOptions } from '../../utils/labels'
+import { useOrganizationOptions } from '../organizations/organizations.queries'
 import { useUpdateStudentMutation } from './students.queries'
 
 const editStudentSchema = z.object({
@@ -31,6 +32,8 @@ const editStudentSchema = z.object({
   ),
   education_level: z.string(),
   status: z.enum(['active', 'passive', 'banned']),
+  organization_id: z.string(),
+  password: z.string().refine((value) => value === '' || value.length >= 6, 'Parola en az 6 karakter olmalıdır.'),
 })
 
 type EditStudentFormValues = z.infer<typeof editStudentSchema>
@@ -41,6 +44,8 @@ const fieldMap: Record<string, keyof EditStudentFormValues> = {
   age: 'age',
   education_level: 'education_level',
   status: 'status',
+  organization_id: 'organization_id',
+  password: 'password',
 }
 
 function toDefaultValues(student: PanelStudentDetail): EditStudentFormValues {
@@ -50,6 +55,8 @@ function toDefaultValues(student: PanelStudentDetail): EditStudentFormValues {
     age: student.age === null ? '' : String(student.age),
     education_level: student.education_level ?? '',
     status: student.status,
+    organization_id: student.organization ? String(student.organization.id) : '',
+    password: '',
   }
 }
 
@@ -61,6 +68,7 @@ export function EditStudentModal({
   onClose: () => void
 }) {
   const mutation = useUpdateStudentMutation()
+  const { data: organizations = [] } = useOrganizationOptions()
   const [formError, setFormError] = useState<string | null>(null)
 
   const {
@@ -80,6 +88,11 @@ export function EditStudentModal({
       name: values.name,
       email: values.email,
       status: values.status,
+      organization_id: values.organization_id === '' ? null : Number(values.organization_id),
+    }
+
+    if (values.password !== '') {
+      payload.password = values.password
     }
 
     if (values.age !== '') {
@@ -163,6 +176,29 @@ export function EditStudentModal({
             </option>
           ))}
         </Select>
+
+        <Select
+          id="edit-organization"
+          label="Kurum"
+          error={errors.organization_id?.message}
+          {...register('organization_id')}
+        >
+          <option value="">Bağımsız (kurum yok)</option>
+          {organizations.map((organization) => (
+            <option key={organization.id} value={organization.id}>
+              {organization.name}
+            </option>
+          ))}
+        </Select>
+
+        <Input
+          id="edit-password"
+          type="password"
+          autoComplete="new-password"
+          label="Yeni parola (değiştirmek için)"
+          error={errors.password?.message}
+          {...register('password')}
+        />
 
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="secondary" onClick={onClose} disabled={mutation.isPending}>

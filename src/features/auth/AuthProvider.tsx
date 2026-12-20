@@ -53,6 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user: token ? (meQuery.data ?? null) : null,
       isAuthenticated: Boolean(token) && meQuery.data !== undefined,
+      isSuperAdmin: Boolean(token) && (meQuery.data?.is_super_admin ?? false),
       isBootstrapping: Boolean(token) && meQuery.isPending,
       login,
       logout,

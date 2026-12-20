@@ -1,6 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { PanelStudentUpdatePayload } from '../../types/panel'
+import type { PanelStudentCreatePayload, PanelStudentUpdatePayload } from '../../types/panel'
 import {
+  createStudent,
+  fetchStudentExams,
+  fetchStudentPapers,
   fetchStudentDetail,
   fetchStudents,
   updateStudent,
@@ -44,5 +47,32 @@ export function useUpdateStudentMutation() {
       // The change can affect both the student list/detail and the dashboard metrics.
       queryClient.invalidateQueries({ queryKey: ['panel'] })
     },
+  })
+}
+
+export function useCreateStudentMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (payload: PanelStudentCreatePayload) => createStudent(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['panel'] })
+    },
+  })
+}
+
+export function useStudentExamsQuery(studentId: number, page: number) {
+  return useQuery({
+    queryKey: [...studentKeys.detail(studentId), 'exams', page],
+    queryFn: () => fetchStudentExams(studentId, { page, per_page: 15 }),
+    placeholderData: keepPreviousData,
+  })
+}
+
+export function useStudentPapersQuery(studentId: number, page: number) {
+  return useQuery({
+    queryKey: [...studentKeys.detail(studentId), 'papers', page],
+    queryFn: () => fetchStudentPapers(studentId, { page, per_page: 15 }),
+    placeholderData: keepPreviousData,
   })
 }

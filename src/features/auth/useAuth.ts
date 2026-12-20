@@ -9,6 +9,8 @@ export interface LoginInput {
 export interface AuthContextValue {
   user: PanelUser | null
   isAuthenticated: boolean
+  /** True for a global administrator (no bound organization). */
+  isSuperAdmin: boolean
   /** True while the stored token is being validated on first load. */
   isBootstrapping: boolean
   login: (input: LoginInput) => Promise<void>

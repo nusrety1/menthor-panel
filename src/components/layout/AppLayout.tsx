@@ -3,13 +3,28 @@ import { Outlet, useLocation } from 'react-router-dom'
 import { MenuIcon } from '../ui/icons'
 import { AppSidebar } from './AppSidebar'
 
+const TITLES: [prefix: string, title: string][] = [
+  ['/masters/', 'Eğitimci Profili'],
+  ['/masters', 'Eğitimciler'],
+  ['/exams', 'Tüm Sınavlar'],
+  ['/questions', 'Tüm Sorular'],
+  ['/organizations', 'Kurumlar'],
+  ['/accounts', 'Panel Kullanıcıları'],
+]
+
 function resolveTitle(pathname: string): string {
+  const match = TITLES.find(([prefix]) => pathname.startsWith(prefix))
+
+  if (match) {
+    return match[1]
+  }
+
   if (pathname.startsWith('/students/')) {
-    return 'Öğrenci Detayı'
+    return 'Öğrenci Profili'
   }
 
   if (pathname.startsWith('/students')) {
-    return 'Öğrenciler'
+    return 'Öğrenciler (Genel Kullanıcılar)'
   }
 
   if (pathname.startsWith('/dashboard')) {

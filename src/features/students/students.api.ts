@@ -1,6 +1,14 @@
 import { http } from '../../lib/api'
+import { withoutEmptyValues } from '../../lib/params'
 import type { DataResponse, PaginatedResponse } from '../../types/api'
-import type { PanelStudent, PanelStudentDetail, PanelStudentUpdatePayload } from '../../types/panel'
+import type {
+  PanelExam,
+  PanelPaper,
+  PanelStudent,
+  PanelStudentCreatePayload,
+  PanelStudentDetail,
+  PanelStudentUpdatePayload,
+} from '../../types/panel'
 
 export interface StudentListParams {
   page: number
@@ -9,6 +17,8 @@ export interface StudentListParams {
   status?: string
   education_level?: string
   organization_id?: number
+  affiliation?: string
+  master_id?: number
 }
 
 export async function fetchStudents(
@@ -36,16 +46,30 @@ export async function updateStudent(
   return data.data
 }
 
-function withoutEmptyValues(params: StudentListParams): Record<string, string | number> {
-  const result: Record<string, string | number> = {}
+export async function createStudent(payload: PanelStudentCreatePayload): Promise<PanelStudent> {
+  const { data } = await http.post<DataResponse<PanelStudent>>('/panel/users', payload)
 
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === null || value === '') {
-      continue
-    }
+  return data.data
+}
 
-    result[key] = value
-  }
+export async function fetchStudentExams(
+  studentId: number,
+  params: { page: number; per_page: number },
+): Promise<PaginatedResponse<PanelExam>> {
+  const { data } = await http.get<PaginatedResponse<PanelExam>>(`/panel/users/${studentId}/exams`, {
+    params,
+  })
 
-  return result
+  return data
+}
+
+export async function fetchStudentPapers(
+  studentId: number,
+  params: { page: number; per_page: number },
+): Promise<PaginatedResponse<PanelPaper>> {
+  const { data } = await http.get<PaginatedResponse<PanelPaper>>(`/panel/users/${studentId}/papers`, {
+    params,
+  })
+
+  return data
 }

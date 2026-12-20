@@ -2,7 +2,12 @@ import { Card, CardHeader } from '../../components/ui/Card'
 import { ProgressBar } from '../../components/ui/ProgressBar'
 import { Spinner } from '../../components/ui/Spinner'
 import { StatCard } from '../../components/ui/StatCard'
+import { Link } from 'react-router-dom'
 import {
+  AcademicCapIcon,
+  BuildingIcon,
+  DocumentIcon,
+  QuestionIcon,
   ChartBarIcon,
   ClockIcon,
   LayersIcon,
@@ -100,6 +105,47 @@ export function DashboardPage() {
           tone="neutral"
         />
       </div>
+
+      {stats?.masters ? (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <Link to="/masters">
+            <StatCard
+              label="Eğitimci"
+              value={formatNumber(stats.masters.total)}
+              hint={`${formatNumber(stats.masters.active)} aktif · son 7 günde +${formatNumber(stats.masters.new_last_7_days)}`}
+              icon={<AcademicCapIcon className="size-5" />}
+              tone="success"
+            />
+          </Link>
+          <Link to="/exams">
+            <StatCard
+              label="Sınav"
+              value={formatNumber(stats.exams.total)}
+              hint={`${formatNumber(stats.exams.by_masters)} eğitimci · ${formatNumber(stats.exams.by_users)} öğrenci`}
+              icon={<DocumentIcon className="size-5" />}
+              tone="brand"
+            />
+          </Link>
+          <Link to="/questions">
+            <StatCard
+              label="Soru"
+              value={formatNumber(stats.questions.total)}
+              hint={`${formatNumber(stats.questions.ai)} yapay zeka · ${formatNumber(stats.questions.educator)} eğitimci`}
+              icon={<QuestionIcon className="size-5" />}
+              tone="warning"
+            />
+          </Link>
+          <Link to="/organizations">
+            <StatCard
+              label="Kurum"
+              value={formatNumber(stats.organizations.total)}
+              hint={`${formatNumber(stats.papers.total)} sınav kağıdı · ${formatNumber(stats.roster.linked)}/${formatNumber(stats.roster.total)} listedeki öğrenci hesaba bağlı`}
+              icon={<BuildingIcon className="size-5" />}
+              tone="neutral"
+            />
+          </Link>
+        </div>
+      ) : null}
 
       <Card>
         <CardHeader
