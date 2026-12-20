@@ -9,7 +9,6 @@ import { Pagination } from '../../components/ui/Pagination'
 import { SearchInput } from '../../components/ui/SearchInput'
 import { TableWrapper, Td, Th } from '../../components/ui/Table'
 import { PlusIcon } from '../../components/ui/icons'
-import { useAuth } from '../auth/useAuth'
 import { useUrlFilters } from '../../hooks/useUrlFilters'
 import { formatDate, formatNumber } from '../../utils/format'
 import { labelFor, userStatusLabels, userStatusOptions, userStatusTones } from '../../utils/labels'
@@ -23,7 +22,6 @@ export function MasterListPage() {
   const filters = useUrlFilters(FILTER_KEYS)
   const { values } = filters
   const navigate = useNavigate()
-  const { isSuperAdmin } = useAuth()
   const [isCreateOpen, setCreateOpen] = useState(false)
 
   const params = useMemo(
@@ -45,11 +43,9 @@ export function MasterListPage() {
           {paginate ? `${formatNumber(paginate.total)} eğitimci bulundu.` : 'Eğitimcileri inceleyin ve yönetin.'}
           {isFetching && !isPending ? <span className="ml-2 text-xs text-slate-400">Güncelleniyor…</span> : null}
         </p>
-        {isSuperAdmin ? (
-          <Button leftIcon={<PlusIcon />} onClick={() => setCreateOpen(true)}>
-            Yeni eğitimci
-          </Button>
-        ) : null}
+        <Button leftIcon={<PlusIcon />} onClick={() => setCreateOpen(true)}>
+          Yeni eğitimci
+        </Button>
       </div>
 
       <FilterBar

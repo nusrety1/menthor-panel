@@ -9,7 +9,6 @@ import { Pagination } from '../../components/ui/Pagination'
 import { SearchInput } from '../../components/ui/SearchInput'
 import { TableWrapper, Td, Th } from '../../components/ui/Table'
 import { PlusIcon } from '../../components/ui/icons'
-import { useAuth } from '../auth/useAuth'
 import { useUrlFilters } from '../../hooks/useUrlFilters'
 import type { PanelStudent } from '../../types/panel'
 import { formatDate, formatNumber } from '../../utils/format'
@@ -59,7 +58,6 @@ export function StudentListPage() {
   const filters = useUrlFilters(FILTER_KEYS)
   const { values } = filters
   const [quickViewId, setQuickViewId] = useState<number | null>(null)
-  const { isSuperAdmin } = useAuth()
   const [isCreateOpen, setCreateOpen] = useState(false)
 
   const params = useMemo(
@@ -91,11 +89,9 @@ export function StudentListPage() {
             : 'Uygulamayı kullanan tüm öğrenci hesapları: bağımsız olanlar ve bir kuruma ya da eğitimciye bağlı olanlar.'}
           {isFetching && !isPending ? <span className="ml-2 text-xs text-slate-400">Güncelleniyor…</span> : null}
         </p>
-        {isSuperAdmin ? (
-          <Button leftIcon={<PlusIcon />} onClick={() => setCreateOpen(true)}>
-            Yeni öğrenci
-          </Button>
-        ) : null}
+        <Button leftIcon={<PlusIcon />} onClick={() => setCreateOpen(true)}>
+          Yeni öğrenci
+        </Button>
       </div>
 
       <FilterBar

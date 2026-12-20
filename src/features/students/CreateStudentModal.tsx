@@ -11,6 +11,7 @@ import { Select } from '../../components/ui/Select'
 import { normalizeApiError } from '../../lib/api'
 import type { EducationLevel } from '../../types/panel'
 import { educationLevelOptions } from '../../utils/labels'
+import { useAuth } from '../auth/useAuth'
 import { useOrganizationOptions } from '../organizations/organizations.queries'
 import { useCreateStudentMutation } from './students.queries'
 
@@ -33,6 +34,9 @@ export function CreateStudentModal({ onClose }: { onClose: () => void }) {
   const mutation = useCreateStudentMutation()
   const navigate = useNavigate()
   const { data: organizations = [] } = useOrganizationOptions()
+  const { isSuperAdmin, user } = useAuth()
+  // Kurum yöneticisi yalnızca kendi kurumuna öğrenci ekleyebilir.
+  const lockedOrganization = isSuperAdmin ? null : (user?.organization ?? null)
   const [formError, setFormError] = useState<string | null>(null)
 
   const {
@@ -42,7 +46,7 @@ export function CreateStudentModal({ onClose }: { onClose: () => void }) {
     formState: { errors },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', email: '', password: '', age: '', education_level: '', organization_id: '' },
+    defaultValues: { name: '', email: '', password: '', age: '', education_level: '', organization_id: lockedOrganization ? String(lockedOrganization.id) : '' },
   })
 
   const onSubmit = handleSubmit(async (values) => {
@@ -55,7 +59,11 @@ export function CreateStudentModal({ onClose }: { onClose: () => void }) {
         password: values.password,
         age: values.age === '' ? null : Number(values.age),
         education_level: values.education_level === '' ? null : (values.education_level as EducationLevel),
-        organization_id: values.organization_id === '' ? null : Number(values.organization_id),
+        organization_id: lockedOrganization
+          ? lockedOrganization.id
+          : values.organization_id === ''
+            ? null
+            : Number(values.organization_id),
       })
       onClose()
       navigate(`/students/${student.id}`)
@@ -89,14 +97,31 @@ export function CreateStudentModal({ onClose }: { onClose: () => void }) {
             ))}
           </Select>
         </div>
-        <Select id="new-organization" label="Kurum" error={errors.organization_id?.message} {...register('organization_id')}>
-          <option value="">Bağımsız (kurum yok)</option>
-          {organizations.map((organization) => (
-            <option key={organization.id} value={organization.id}>
-              {organization.name}
-            </option>
-          ))}
-        </Select>
+        <div>
+          <Select
+            id="new-organization"
+            label="Kurum"
+            disabled={lockedOrganization !== null}
+            error={errors.organization_id?.message}
+            {...register('organization_id')}
+          >
+            {lockedOrganization ? (
+              <option value={lockedOrganization.id}>{lockedOrganization.name}</option>
+            ) : (
+              <>
+                <option value="">Bağımsız (kurum yok)</option>
+                {organizations.map((organization) => (
+                  <option key={organization.id} value={organization.id}>
+                    {organization.name}
+                  </option>
+                ))}
+              </>
+            )}
+          </Select>
+          {lockedOrganization ? (
+            <p className="mt-1.5 text-xs text-slate-500">Öğrenci kendi kurumunuza eklenir.</p>
+          ) : null}
+        </div>
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="secondary" onClick={onClose} disabled={mutation.isPending}>
             Vazgeç

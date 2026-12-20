@@ -12,6 +12,7 @@ import { normalizeApiError } from '../../lib/api'
 import type { MasterGender, PanelMaster, PanelMasterPayload, UserStatus } from '../../types/panel'
 import { cn } from '../../utils/cn'
 import { masterGenderLabels, optionsOf, userStatusOptions } from '../../utils/labels'
+import { useAuth } from '../auth/useAuth'
 import { useOrganizationOptions, useSubjectOptions } from '../organizations/organizations.queries'
 import { useSaveMasterMutation } from './masters.queries'
 
@@ -74,6 +75,9 @@ export function MasterFormModal({
   const mutation = useSaveMasterMutation()
   const { data: organizations = [] } = useOrganizationOptions()
   const { data: subjects = [] } = useSubjectOptions()
+  const { isSuperAdmin, user } = useAuth()
+  // Kurum yöneticisi yalnızca kendi kurumuna eğitimci ekleyebilir.
+  const lockedOrganization = isSuperAdmin ? null : (user?.organization ?? null)
   const [subjectIds, setSubjectIds] = useState<number[]>(() => master?.subjects?.map((subject) => subject.id) ?? [])
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -84,7 +88,10 @@ export function MasterFormModal({
     formState: { errors },
   } = useForm<MasterFormValues>({
     resolver: zodResolver(schemaFor(isCreate)),
-    defaultValues: toDefaults(master),
+    defaultValues: {
+      ...toDefaults(master),
+      ...(lockedOrganization ? { organization_id: String(lockedOrganization.id) } : {}),
+    },
   })
 
   const toggleSubject = (subjectId: number) =>
@@ -105,7 +112,11 @@ export function MasterFormModal({
       experience_years: nullableInt(values.experience_years),
       bio: nullable(values.bio),
       status: values.status as UserStatus,
-      organization_id: values.organization_id === '' ? null : Number(values.organization_id),
+      organization_id: lockedOrganization
+        ? lockedOrganization.id
+        : values.organization_id === ''
+          ? null
+          : Number(values.organization_id),
       subjects: subjectIds,
     }
 
@@ -151,13 +162,25 @@ export function MasterFormModal({
             {...register('password')}
           />
           <Input id="master-phone" label="Telefon" error={errors.phone?.message} {...register('phone')} />
-          <Select id="master-organization" label="Kurum" error={errors.organization_id?.message} {...register('organization_id')}>
-            <option value="">Bağımsız (kurum yok)</option>
-            {organizations.map((organization) => (
-              <option key={organization.id} value={organization.id}>
-                {organization.name}
-              </option>
-            ))}
+          <Select
+            id="master-organization"
+            label="Kurum"
+            disabled={lockedOrganization !== null}
+            error={errors.organization_id?.message}
+            {...register('organization_id')}
+          >
+            {lockedOrganization ? (
+              <option value={lockedOrganization.id}>{lockedOrganization.name}</option>
+            ) : (
+              <>
+                <option value="">Bağımsız (kurum yok)</option>
+                {organizations.map((organization) => (
+                  <option key={organization.id} value={organization.id}>
+                    {organization.name}
+                  </option>
+                ))}
+              </>
+            )}
           </Select>
           <Select id="master-status" label="Durum" error={errors.status?.message} {...register('status')}>
             {userStatusOptions.map((option) => (
