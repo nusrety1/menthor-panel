@@ -36,11 +36,17 @@ export function useMastersQuery(params: MasterListParams) {
   })
 }
 
-/** A short educator list for select boxes. */
-export function useMasterOptions(search: string) {
+/**
+ * A short educator list for select boxes. `organizationId` narrows it for a
+ * global administrator (an id, or `none` for independent educators); an
+ * organization administrator is always limited to their own by the API.
+ */
+export function useMasterOptions(search: string, organizationId = '') {
+  const params = { page: 1, per_page: 100, search, organization_id: organizationId }
+
   return useQuery({
-    queryKey: masterKeys.list({ page: 1, per_page: 50, search }),
-    queryFn: () => fetchMasters({ page: 1, per_page: 50, search }),
+    queryKey: masterKeys.list(params),
+    queryFn: () => fetchMasters(params),
     placeholderData: keepPreviousData,
     select: (response) => response.data,
   })

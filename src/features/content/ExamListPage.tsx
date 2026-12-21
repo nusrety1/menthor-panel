@@ -7,7 +7,8 @@ import { SearchInput } from '../../components/ui/SearchInput'
 import { useUrlFilters } from '../../hooks/useUrlFilters'
 import { formatNumber } from '../../utils/format'
 import { examSourceLabels, examStatusLabels, optionsOf, ownerTypeLabels } from '../../utils/labels'
-import { useOrganizationOptions, useSubjectOptions } from '../organizations/organizations.queries'
+import { useAuth } from '../auth/useAuth'
+import { organizationFilterId, useOrganizationOptions, useSubjectOptions } from '../organizations/organizations.queries'
 import { useExamsQuery } from './content.queries'
 import { ExamDetailModal } from './ExamDetailModal'
 import { ExamTable } from './ExamTable'
@@ -25,7 +26,8 @@ export function ExamListPage() {
   )
 
   const { data, isPending, isError, error, isFetching } = useExamsQuery(params)
-  const { data: subjects = [] } = useSubjectOptions()
+  const { isSuperAdmin } = useAuth()
+  const { data: subjects = [] } = useSubjectOptions(organizationFilterId(values.organization_id))
   const { data: organizations = [] } = useOrganizationOptions()
 
   const exams = data?.data ?? []
@@ -86,14 +88,16 @@ export function ExamListPage() {
           onChange={(value) => filters.setParam('subject_id', value)}
           options={subjects.map((subject) => ({ value: subject.id, label: subject.name }))}
         />
-        <FilterSelect
-          id="organization-filter"
-          label="Kurum"
-          allLabel="Tüm kurumlar"
-          value={values.organization_id}
-          onChange={(value) => filters.setParam('organization_id', value)}
-          options={organizations.map((organization) => ({ value: organization.id, label: organization.name }))}
-        />
+        {isSuperAdmin ? (
+          <FilterSelect
+            id="organization-filter"
+            label="Kurum"
+            allLabel="Tüm kurumlar"
+            value={values.organization_id}
+            onChange={(value) => filters.setParams({ organization_id: value, subject_id: '' })}
+            options={organizations.map((organization) => ({ value: organization.id, label: organization.name }))}
+          />
+        ) : null}
       </FilterBar>
 
       <Card>

@@ -176,7 +176,18 @@ export function CalendarPage() {
               label="Kurum"
               allLabel="Tüm kurumlar"
               value={organizationId}
-              onChange={(value) => setParam('organization_id', value)}
+              onChange={(value) =>
+                setSearchParams(
+                  (current) => {
+                    const next = new URLSearchParams(current)
+                    if (value) next.set('organization_id', value)
+                    else next.delete('organization_id')
+                    next.delete('classroom_id')
+                    return next
+                  },
+                  { replace: true },
+                )
+              }
               options={[{ value: 'none', label: 'Bağımsız eğitimciler' }, ...organizations.map((item) => ({ value: item.id, label: item.name }))]}
             />
           ) : null}

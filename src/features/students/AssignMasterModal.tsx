@@ -25,7 +25,12 @@ export function AssignMasterModal({
 }) {
   const [search, setSearch] = useState('')
   const debounced = useDebouncedValue(search, 300)
-  const { data: masters = [], isFetching } = useMasterOptions(debounced)
+  const { data: allMasters = [], isFetching } = useMasterOptions(debounced)
+  // A student of an organization can only join that organization's educators
+  // (or an independent one): the others are not offered at all.
+  const masters = allMasters.filter(
+    (option) => !student.organization || !option.organization || option.organization.id === student.organization.id,
+  )
   const mutation = useAddRosterStudentMutation()
 
   const [master, setMaster] = useState<PanelMaster | null>(null)

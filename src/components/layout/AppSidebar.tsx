@@ -81,7 +81,7 @@ export function AppSidebar({ onClose }: { onClose?: () => void }) {
         ) : null}
       </div>
 
-      <nav className="flex-1 space-y-1 px-3 py-4">
+      <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-4">
         {navigation
           .filter(({ superOnly }) => isSuperAdmin || !superOnly)
           .map(({ to, label, icon: Icon }) => (
@@ -91,14 +91,14 @@ export function AppSidebar({ onClose }: { onClose?: () => void }) {
             onClick={onClose}
             className={({ isActive }) =>
               cn(
-                'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                'flex items-center gap-3.5 rounded-xl px-3.5 py-3 text-[15px] font-medium transition-colors',
                 isActive
                   ? 'bg-brand-600 text-white shadow-sm'
                   : 'text-slate-400 hover:bg-white/5 hover:text-white',
               )
             }
           >
-            <Icon className="size-5" />
+            <Icon className="size-[22px] shrink-0" />
             {label}
           </NavLink>
         ))}

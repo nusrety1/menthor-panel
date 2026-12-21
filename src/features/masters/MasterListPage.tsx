@@ -12,7 +12,8 @@ import { PlusIcon } from '../../components/ui/icons'
 import { useUrlFilters } from '../../hooks/useUrlFilters'
 import { formatDate, formatNumber } from '../../utils/format'
 import { labelFor, userStatusLabels, userStatusOptions, userStatusTones } from '../../utils/labels'
-import { useOrganizationOptions, useSubjectOptions } from '../organizations/organizations.queries'
+import { useAuth } from '../auth/useAuth'
+import { organizationFilterId, useOrganizationOptions, useSubjectOptions } from '../organizations/organizations.queries'
 import { MasterFormModal } from './MasterFormModal'
 import { useMastersQuery } from './masters.queries'
 
@@ -31,7 +32,8 @@ export function MasterListPage() {
 
   const { data, isPending, isError, error, isFetching } = useMastersQuery(params)
   const { data: organizations = [] } = useOrganizationOptions()
-  const { data: subjects = [] } = useSubjectOptions()
+  const { isSuperAdmin } = useAuth()
+  const { data: subjects = [] } = useSubjectOptions(organizationFilterId(values.organization_id))
 
   const masters = data?.data ?? []
   const paginate = data?.meta?.paginate
@@ -68,17 +70,19 @@ export function MasterListPage() {
           onChange={(value) => filters.setParam('status', value)}
           options={userStatusOptions}
         />
-        <FilterSelect
-          id="organization-filter"
-          label="Kurum"
-          allLabel="Tüm kurumlar"
-          value={values.organization_id}
-          onChange={(value) => filters.setParam('organization_id', value)}
-          options={[
-            { value: 'none', label: 'Bağımsız (kurumsuz)' },
-            ...organizations.map((organization) => ({ value: organization.id, label: organization.name })),
-          ]}
-        />
+        {isSuperAdmin ? (
+          <FilterSelect
+            id="organization-filter"
+            label="Kurum"
+            allLabel="Tüm kurumlar"
+            value={values.organization_id}
+            onChange={(value) => filters.setParams({ organization_id: value, subject_id: '' })}
+            options={[
+              { value: 'none', label: 'Bağımsız (kurumsuz)' },
+              ...organizations.map((organization) => ({ value: organization.id, label: organization.name })),
+            ]}
+          />
+        ) : null}
         <FilterSelect
           id="subject-filter"
           label="Branş"

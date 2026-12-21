@@ -23,6 +23,7 @@ import {
   userStatusTones,
 } from '../../utils/labels'
 import { useClassroomsQuery } from '../classrooms/classrooms.queries'
+import { useAuth } from '../auth/useAuth'
 import { useOrganizationOptions } from '../organizations/organizations.queries'
 import { CreateStudentModal } from './CreateStudentModal'
 import { StudentQuickViewModal } from './StudentQuickViewModal'
@@ -94,6 +95,7 @@ export function StudentListPage() {
   )
 
   const { data, isPending, isError, error, isFetching } = useStudentRowsQuery(params)
+  const { isSuperAdmin } = useAuth()
   const { data: organizations = [] } = useOrganizationOptions()
   const { data: classroomData } = useClassroomsQuery({
     page: 1,
@@ -153,14 +155,16 @@ export function StudentListPage() {
           onChange={(value) => filters.setParam('affiliation', value)}
           options={optionsOf(affiliationLabels)}
         />
-        <FilterSelect
-          id="organization-filter"
-          label="Kurum"
-          allLabel="Tüm kurumlar"
-          value={values.organization_id}
-          onChange={(value) => filters.setParam('organization_id', value)}
-          options={organizations.map((organization) => ({ value: organization.id, label: organization.name }))}
-        />
+        {isSuperAdmin ? (
+          <FilterSelect
+            id="organization-filter"
+            label="Kurum"
+            allLabel="Tüm kurumlar"
+            value={values.organization_id}
+            onChange={(value) => filters.setParams({ organization_id: value, classroom_id: '' })}
+            options={organizations.map((organization) => ({ value: organization.id, label: organization.name }))}
+          />
+        ) : null}
         <FilterSelect
           id="classroom-filter"
           label="Sınıf"

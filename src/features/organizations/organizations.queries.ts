@@ -71,3 +71,10 @@ export function useSaveOrganizationMutation() {
     },
   })
 }
+
+/** A filter value (`''`, `'none'` or an id) as the organization of `useSubjectOptions`. */
+export function organizationFilterId(value: string): number | null {
+  const id = Number(value)
+
+  return Number.isInteger(id) && id > 0 ? id : null
+}

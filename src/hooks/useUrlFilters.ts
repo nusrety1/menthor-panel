@@ -46,6 +46,31 @@ export function useUrlFilters<K extends string>(keys: readonly K[], defaultPerPa
     [setSearchParams],
   )
 
+  /** Set several params in one navigation, e.g. a new organization and its cleared dependants. */
+  const setParams = useCallback(
+    (updates: Record<string, string>) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev)
+
+          for (const [key, value] of Object.entries(updates)) {
+            if (value) {
+              next.set(key, value)
+            } else {
+              next.delete(key)
+            }
+          }
+
+          next.delete('page')
+
+          return next
+        },
+        { replace: true },
+      )
+    },
+    [setSearchParams],
+  )
+
   useEffect(() => {
     if (debouncedSearch !== search) {
       setParam('search', debouncedSearch)
@@ -91,6 +116,7 @@ export function useUrlFilters<K extends string>(keys: readonly K[], defaultPerPa
     setSearchInput,
     values,
     setParam,
+    setParams,
     setPage: (next: number) => setParam('page', String(next), false),
     hasFilters,
     clear,

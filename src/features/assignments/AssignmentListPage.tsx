@@ -11,7 +11,7 @@ import { useUrlFilters } from '../../hooks/useUrlFilters'
 import { formatDateTime, formatNumber } from '../../utils/format'
 import { useAuth } from '../auth/useAuth'
 import { useMasterOptions } from '../masters/masters.queries'
-import { useOrganizationOptions, useSubjectOptions } from '../organizations/organizations.queries'
+import { organizationFilterId, useOrganizationOptions, useSubjectOptions } from '../organizations/organizations.queries'
 import { AssignmentDetailModal } from './AssignmentDetailModal'
 import { useAssignmentsQuery } from './assignments.queries'
 
@@ -34,9 +34,10 @@ export function AssignmentListPage() {
   )
 
   const { data, isPending, isError, error, isFetching } = useAssignmentsQuery(params)
-  const { data: subjects = [] } = useSubjectOptions()
+  // Educators and subjects follow the chosen organization.
+  const { data: subjects = [] } = useSubjectOptions(organizationFilterId(values.organization_id))
   const { data: organizations = [] } = useOrganizationOptions()
-  const { data: masters = [] } = useMasterOptions('')
+  const { data: masters = [] } = useMasterOptions('', values.organization_id)
 
   const assignments = data?.data ?? []
   const paginate = data?.meta?.paginate
@@ -63,7 +64,7 @@ export function AssignmentListPage() {
             label="Kurum"
             allLabel="Tüm kurumlar"
             value={values.organization_id}
-            onChange={(value) => filters.setParam('organization_id', value)}
+            onChange={(value) => filters.setParams({ organization_id: value, master_id: '', subject_id: '' })}
             options={[{ value: 'none', label: 'Bağımsız eğitimciler' }, ...organizations.map((item) => ({ value: item.id, label: item.name }))]}
           />
         ) : null}
