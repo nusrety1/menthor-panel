@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Badge } from '../../components/ui/Badge'
@@ -10,7 +11,7 @@ import { PlusIcon } from '../../components/ui/icons'
 import { useAuth } from '../auth/useAuth'
 import { useDebouncedValue } from '../../hooks/useDebouncedValue'
 import { normalizeApiError } from '../../lib/api'
-import type { PanelRosterStudent } from '../../types/panel'
+import type { PanelRosterStudent, OrganizationRef } from '../../types/panel'
 import { formatDate, formatNumber } from '../../utils/format'
 import { Modal } from '../../components/ui/Modal'
 import { useDeleteRosterStudentMutation, useMasterStudentsQuery } from './masters.queries'
@@ -19,10 +20,12 @@ import { RosterStudentFormModal } from './RosterStudentFormModal'
 export function MasterRosterTab({
   masterId,
   masterName,
+  masterOrganization = null,
   onOpenPaper,
 }: {
   masterId: number
   masterName: string
+  masterOrganization?: OrganizationRef | null
   onOpenPaper: (paperId: number) => void
 }) {
   const { isSuperAdmin } = useAuth()
@@ -156,6 +159,7 @@ export function MasterRosterTab({
         <RosterStudentFormModal
           masterId={masterId}
           masterName={masterName}
+          masterOrganization={masterOrganization}
           student={editing === 'new' ? null : editing}
           onClose={() => setEditing(null)}
         />
@@ -180,10 +184,13 @@ export function RosterStudentDetailModal({
   student,
   onClose,
   onOpenPaper,
+  actions,
 }: {
   student: PanelRosterStudent
   onClose: () => void
   onOpenPaper: (paperId: number) => void
+  /** Extra buttons under the profile (e.g. linking an app account). */
+  actions?: ReactNode
 }) {
   return (
     <Modal onClose={onClose} title={student.name} description={`Okul no: ${student.student_number}`} size="lg">
@@ -240,6 +247,8 @@ export function RosterStudentDetailModal({
             </ul>
           )}
         </div>
+
+        {actions ? <div className="flex flex-wrap justify-end gap-2 border-t border-slate-100 pt-4">{actions}</div> : null}
       </div>
     </Modal>
   )

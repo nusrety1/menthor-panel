@@ -145,7 +145,7 @@ export function StudentDetailPage() {
 
             <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
               <div>
-                <dt className="text-xs text-slate-400">Sınıf / Hedef</dt>
+                <dt className="text-xs text-slate-400">Seviye / Hedef</dt>
                 <dd className="text-slate-800">
                   {labelFor(educationLevelLabels, student.education_level)}
                 </dd>
@@ -175,10 +175,10 @@ export function StudentDetailPage() {
 
       <Card>
         <CardHeader
-          title="Kurum ve eğitimciler"
+          title="Kurum, sınıflar ve eğitimciler"
           description={
-            student.organization || student.masters.length > 0
-              ? 'Öğrencinin bağlı olduğu kurum ve eğitimcileri.'
+            student.organization || student.masters.length > 0 || student.classrooms.length > 0
+              ? 'Öğrencinin bağlı olduğu kurum, sınıfları ve eğitimcileri.'
               : 'Bu öğrenci uygulamayı bağımsız (kendi başına) kullanıyor.'
           }
           action={
@@ -194,6 +194,16 @@ export function StudentDetailPage() {
             <p className="text-xs text-slate-400">Kurum</p>
             <p className="text-sm font-medium text-slate-800">{student.organization?.name ?? 'Yok'}</p>
           </div>
+          {student.classrooms.map((classroom) => (
+            <Link
+              key={classroom.id}
+              to={`/classrooms?search=${encodeURIComponent(classroom.name)}`}
+              className="rounded-lg px-3 py-2 ring-1 ring-brand-200 hover:bg-brand-50"
+            >
+              <p className="text-xs text-slate-400">Sınıf · No {classroom.student_number}</p>
+              <p className="text-sm font-medium text-slate-800">{classroom.name}</p>
+            </Link>
+          ))}
           {student.masters.map((master) => (
             <div key={master.roster_id} className="flex items-center gap-3 rounded-lg px-3 py-2 ring-1 ring-emerald-200">
               <div>

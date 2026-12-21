@@ -38,11 +38,16 @@ export function StudentQuickViewModal({ studentId, onClose }: { studentId: numbe
             <div className="flex flex-wrap gap-1.5">
               <Badge tone={userStatusTones[student.status]}>{labelFor(userStatusLabels, student.status)}</Badge>
               {student.organization ? <Badge tone="brand">{student.organization.name}</Badge> : null}
-              {!student.organization && student.masters.length === 0 ? <Badge>Bağımsız kullanıcı</Badge> : null}
+              {student.classrooms.map((classroom) => (
+                <Badge key={classroom.id}>Sınıf: {classroom.name}</Badge>
+              ))}
+              {!student.organization && student.masters.length === 0 && student.classrooms.length === 0 ? (
+                <Badge>Bağımsız kullanıcı</Badge>
+              ) : null}
             </div>
 
             <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-4">
-              <Info label="Sınıf / Hedef" value={labelFor(educationLevelLabels, student.education_level)} />
+              <Info label="Seviye / Hedef" value={labelFor(educationLevelLabels, student.education_level)} />
               <Info label="Yaş" value={formatText(student.age)} />
               <Info label="Kayıt" value={formatDate(student.created_at)} />
               <Info label="Görüşme" value={formatNumber(student.stats.conversations)} />

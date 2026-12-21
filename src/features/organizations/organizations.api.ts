@@ -39,8 +39,21 @@ export async function updateOrganization(
   return data.data
 }
 
-export async function fetchSubjects(): Promise<PanelSubject[]> {
-  const { data } = await http.get<DataResponse<PanelSubject[]>>('/panel/subjects')
+export async function fetchOrganizationDetail(organizationId: number): Promise<PanelOrganization> {
+  const { data } = await http.get<DataResponse<PanelOrganization>>(`/panel/organizations/${organizationId}`)
+
+  return data.data
+}
+
+/**
+ * Subjects for pickers and filters. An organization administrator always gets
+ * their organization's subjects; a global administrator every subject, or one
+ * organization's when `organizationId` is given.
+ */
+export async function fetchSubjects(organizationId: number | null = null): Promise<PanelSubject[]> {
+  const { data } = await http.get<DataResponse<PanelSubject[]>>('/panel/subjects', {
+    params: withoutEmptyValues({ organization_id: organizationId }),
+  })
 
   return data.data
 }

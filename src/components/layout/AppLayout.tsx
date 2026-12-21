@@ -6,6 +6,9 @@ import { AppSidebar } from './AppSidebar'
 const TITLES: [prefix: string, title: string][] = [
   ['/masters/', 'Eğitimci Profili'],
   ['/masters', 'Eğitimciler'],
+  ['/classrooms', 'Sınıflar'],
+  ['/calendar', 'Takvim'],
+  ['/subjects', 'Dersler'],
   ['/exams', 'Tüm Sınavlar'],
   ['/questions', 'Tüm Sorular'],
   ['/organizations', 'Kurumlar'],

@@ -5,6 +5,9 @@ import { ProtectedRoute } from './features/auth/ProtectedRoute'
 import { AccountListPage } from './features/accounts/AccountListPage'
 import { ExamListPage } from './features/content/ExamListPage'
 import { QuestionListPage } from './features/content/QuestionListPage'
+import { CalendarPage } from './features/calendar/CalendarPage'
+import { ClassroomListPage } from './features/classrooms/ClassroomListPage'
+import { SubjectsPage } from './features/subjects/SubjectsPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
 import { MasterDetailPage } from './features/masters/MasterDetailPage'
 import { MasterListPage } from './features/masters/MasterListPage'
@@ -26,6 +29,9 @@ export function App() {
       >
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard" element={<DashboardPage />} />
+        <Route path="calendar" element={<CalendarPage />} />
+        <Route path="classrooms" element={<ClassroomListPage />} />
+        <Route path="subjects" element={<SubjectsPage />} />
         <Route path="students" element={<StudentListPage />} />
         <Route path="students/:studentId" element={<StudentDetailPage />} />
         <Route path="masters" element={<MasterListPage />} />

@@ -3,10 +3,13 @@ import { useAuth } from '../../features/auth/useAuth'
 import { cn } from '../../utils/cn'
 import {
   AcademicCapIcon,
+  BookIcon,
   BuildingIcon,
+  CalendarIcon,
   CloseIcon,
   DashboardIcon,
   DocumentIcon,
+  LayersIcon,
   LogoutIcon,
   QuestionIcon,
   ShieldIcon,
@@ -16,6 +19,9 @@ import {
 const navigation = [
   { to: '/dashboard', label: 'Panel', icon: DashboardIcon, superOnly: false },
   { to: '/masters', label: 'Eğitimciler', icon: AcademicCapIcon, superOnly: false },
+  { to: '/calendar', label: 'Takvim', icon: CalendarIcon, superOnly: false },
+  { to: '/classrooms', label: 'Sınıflar', icon: LayersIcon, superOnly: false },
+  { to: '/subjects', label: 'Dersler', icon: BookIcon, superOnly: false },
   { to: '/students', label: 'Öğrenciler', icon: UsersIcon, superOnly: false },
   { to: '/exams', label: 'Tüm Sınavlar', icon: DocumentIcon, superOnly: false },
   { to: '/questions', label: 'Tüm Sorular', icon: QuestionIcon, superOnly: false },

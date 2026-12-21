@@ -190,7 +190,12 @@ export function MasterDetailPage() {
 
         {tab === 'exams' ? <MasterExamsTab masterId={master.id} onOpen={setOpenExamId} /> : null}
         {tab === 'students' ? (
-          <MasterRosterTab masterId={master.id} masterName={master.name} onOpenPaper={setOpenPaperId} />
+          <MasterRosterTab
+            masterId={master.id}
+            masterName={master.name}
+            masterOrganization={master.organization ?? null}
+            onOpenPaper={setOpenPaperId}
+          />
         ) : null}
         {tab === 'papers' ? <MasterPapersTab masterId={master.id} onOpen={setOpenPaperId} /> : null}
       </Card>

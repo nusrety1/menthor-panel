@@ -5,14 +5,17 @@ import {
   fetchStudentExams,
   fetchStudentPapers,
   fetchStudentDetail,
+  fetchStudentRows,
   fetchStudents,
   updateStudent,
   type StudentListParams,
+  type StudentRowParams,
 } from './students.api'
 
 export const studentKeys = {
   all: ['panel', 'students'] as const,
   list: (params: StudentListParams) => [...studentKeys.all, 'list', params] as const,
+  rows: (params: StudentRowParams) => [...studentKeys.all, 'rows', params] as const,
   detail: (studentId: number) => [...studentKeys.all, 'detail', studentId] as const,
 }
 
@@ -20,6 +23,15 @@ export function useStudentsQuery(params: StudentListParams) {
   return useQuery({
     queryKey: studentKeys.list(params),
     queryFn: () => fetchStudents(params),
+    placeholderData: keepPreviousData,
+  })
+}
+
+/** Accounts and records without an account, for the student list page. */
+export function useStudentRowsQuery(params: StudentRowParams) {
+  return useQuery({
+    queryKey: studentKeys.rows(params),
+    queryFn: () => fetchStudentRows(params),
     placeholderData: keepPreviousData,
   })
 }

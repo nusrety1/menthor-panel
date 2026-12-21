@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { Alert } from '../../components/ui/Alert'
@@ -13,6 +13,7 @@ import type { MasterGender, PanelMaster, PanelMasterPayload, UserStatus } from '
 import { cn } from '../../utils/cn'
 import { masterGenderLabels, optionsOf, userStatusOptions } from '../../utils/labels'
 import { useAuth } from '../auth/useAuth'
+import { useClassroomOptions } from '../classrooms/classrooms.queries'
 import { useOrganizationOptions, useSubjectOptions } from '../organizations/organizations.queries'
 import { useSaveMasterMutation } from './masters.queries'
 
@@ -74,17 +75,18 @@ export function MasterFormModal({
   const isCreate = master === null
   const mutation = useSaveMasterMutation()
   const { data: organizations = [] } = useOrganizationOptions()
-  const { data: subjects = [] } = useSubjectOptions()
   const { isSuperAdmin, user } = useAuth()
   // Kurum yöneticisi yalnızca kendi kurumuna eğitimci ekleyebilir.
   const lockedOrganization = isSuperAdmin ? null : (user?.organization ?? null)
   const [subjectIds, setSubjectIds] = useState<number[]>(() => master?.subjects?.map((subject) => subject.id) ?? [])
+  const [classroomIds, setClassroomIds] = useState<number[]>(() => master?.classrooms?.map((classroom) => classroom.id) ?? [])
   const [formError, setFormError] = useState<string | null>(null)
 
   const {
     register,
     handleSubmit,
     setError,
+    watch,
     formState: { errors },
   } = useForm<MasterFormValues>({
     resolver: zodResolver(schemaFor(isCreate)),
@@ -93,6 +95,35 @@ export function MasterFormModal({
       ...(lockedOrganization ? { organization_id: String(lockedOrganization.id) } : {}),
     },
   })
+
+  // Sınıflar eğitimcinin kurumuna göre listelenir (kurumsuz eğitimci için bağımsız sınıflar).
+  const organizationValue = watch('organization_id')
+  const organizationId = lockedOrganization
+    ? lockedOrganization.id
+    : organizationValue === ''
+      ? null
+      : Number(organizationValue)
+  const { data: classrooms = [], isPending: classroomsLoading } = useClassroomOptions(organizationId)
+  // Branşlar eğitimcinin kurumunun verdiği derslerden seçilir (kurumsuz eğitimci: tüm dersler).
+  const { data: subjects = [], isPending: subjectsLoading } = useSubjectOptions(organizationId)
+  const offeredSubjectIds = new Set(subjects.map((subject) => subject.id))
+  const droppedSubjects = subjectsLoading
+    ? []
+    : (master?.subjects ?? []).filter((subject) => subjectIds.includes(subject.id) && !offeredSubjectIds.has(subject.id))
+
+  // Kurum değişince eski kurumun sınıfları seçimden düşer.
+  const previousOrganization = useRef(organizationId)
+  useEffect(() => {
+    if (previousOrganization.current !== organizationId) {
+      previousOrganization.current = organizationId
+      setClassroomIds([])
+    }
+  }, [organizationId])
+
+  const toggleClassroom = (classroomId: number) =>
+    setClassroomIds((current) =>
+      current.includes(classroomId) ? current.filter((id) => id !== classroomId) : [...current, classroomId],
+    )
 
   const toggleSubject = (subjectId: number) =>
     setSubjectIds((current) =>
@@ -117,7 +148,9 @@ export function MasterFormModal({
         : values.organization_id === ''
           ? null
           : Number(values.organization_id),
-      subjects: subjectIds,
+      // Kurumun vermediği branşlar (ör. kurum değişince) gönderilmez.
+      subjects: subjectsLoading ? subjectIds : subjectIds.filter((id) => offeredSubjectIds.has(id)),
+      classroom_ids: classroomIds,
     }
 
     if (values.password !== '') {
@@ -233,6 +266,48 @@ export function MasterFormModal({
             })}
             {subjects.length === 0 ? <span className="text-sm text-slate-400">Ders bulunamadı.</span> : null}
           </div>
+          <p className="mt-1.5 text-xs text-slate-500">
+            {organizationId !== null ? 'Yalnızca kurumun verdiği dersler listelenir.' : 'Kuruma bağlı olmayan eğitimci tüm derslerden seçebilir.'}
+          </p>
+          {droppedSubjects.length > 0 ? (
+            <p className="mt-1 text-xs text-amber-700">
+              Kurumun vermediği branşlar kayıtta kaldırılacak: {droppedSubjects.map((subject) => subject.name).join(', ')}.
+            </p>
+          ) : null}
+        </div>
+
+        <div>
+          <p className="mb-1.5 text-sm font-medium text-slate-700">Sınıflar</p>
+          <div className="flex flex-wrap gap-1.5">
+            {classrooms.map((classroom) => {
+              const isSelected = classroomIds.includes(classroom.id)
+
+              return (
+                <button
+                  key={classroom.id}
+                  type="button"
+                  onClick={() => toggleClassroom(classroom.id)}
+                  aria-pressed={isSelected}
+                  className={cn(
+                    'rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition-colors',
+                    isSelected
+                      ? 'bg-emerald-600 text-white ring-emerald-600'
+                      : 'bg-white text-slate-600 ring-slate-300 hover:bg-slate-50',
+                  )}
+                >
+                  {classroom.name}
+                </button>
+              )
+            })}
+            {!classroomsLoading && classrooms.length === 0 ? (
+              <span className="text-sm text-slate-400">
+                {organizationId === null ? 'Bağımsız sınıf yok.' : 'Bu kurumda henüz sınıf yok.'}
+              </span>
+            ) : null}
+          </div>
+          <p className="mt-1.5 text-xs text-slate-500">
+            Eğitimci seçtiğiniz sınıfların tüm öğrencilerini uygulamada görür. Sınıfları Sınıflar sayfasından da yönetebilirsiniz.
+          </p>
         </div>
 
         <Textarea id="master-bio" label="Hakkında" rows={3} error={errors.bio?.message} {...register('bio')} />

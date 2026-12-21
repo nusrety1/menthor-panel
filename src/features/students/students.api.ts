@@ -7,6 +7,7 @@ import type {
   PanelStudent,
   PanelStudentCreatePayload,
   PanelStudentDetail,
+  PanelStudentRow,
   PanelStudentUpdatePayload,
 } from '../../types/panel'
 
@@ -16,9 +17,11 @@ export interface StudentListParams {
   search?: string
   status?: string
   education_level?: string
-  organization_id?: number
+  /** An organization id, or `none` for accounts without an organization. */
+  organization_id?: number | 'none'
   affiliation?: string
   master_id?: number
+  classroom_id?: number
 }
 
 export async function fetchStudents(
@@ -26,6 +29,23 @@ export async function fetchStudents(
 ): Promise<PaginatedResponse<PanelStudent>> {
   const { data } = await http.get<PaginatedResponse<PanelStudent>>('/panel/users', {
     params: withoutEmptyValues(params),
+  })
+
+  return data
+}
+
+export interface StudentRowParams extends StudentListParams {
+  /** `with`: only app accounts, `without`: only records without an account. */
+  account?: 'with' | 'without'
+}
+
+/**
+ * The student list page: app accounts and the educators' roster records that
+ * have no app account yet, in one list.
+ */
+export async function fetchStudentRows(params: StudentRowParams): Promise<PaginatedResponse<PanelStudentRow>> {
+  const { data } = await http.get<PaginatedResponse<PanelStudentRow>>('/panel/users', {
+    params: withoutEmptyValues({ ...params, include_records: 1 }),
   })
 
   return data

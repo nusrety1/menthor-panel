@@ -156,7 +156,7 @@ export function EditStudentModal({
 
           <Select
             id="edit-education"
-            label="Sınıf / Hedef"
+            label="Seviye / Hedef"
             error={errors.education_level?.message}
             {...register('education_level')}
           >

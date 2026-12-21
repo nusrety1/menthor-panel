@@ -106,6 +106,12 @@ export async function fetchMasterStudents(
   return data.data
 }
 
+export async function fetchRosterStudent(studentId: number): Promise<PanelRosterStudent> {
+  const { data } = await http.get<DataResponse<PanelRosterStudent>>(`/panel/students/${studentId}`)
+
+  return data.data
+}
+
 export async function addRosterStudent(
   masterId: number,
   payload: PanelRosterStudentPayload,

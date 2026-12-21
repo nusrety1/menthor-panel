@@ -3,6 +3,7 @@ import type { PanelOrganizationPayload } from '../../types/panel'
 import {
   createOrganization,
   fetchOrganizations,
+  fetchOrganizationDetail,
   fetchSubjects,
   updateOrganization,
   type OrganizationListParams,
@@ -31,11 +32,23 @@ export function useOrganizationOptions() {
   })
 }
 
-export function useSubjectOptions() {
+/**
+ * Subjects for pickers and filters: the organization's subjects when one is
+ * given (or the administrator belongs to one), otherwise every subject.
+ */
+export function useSubjectOptions(organizationId: number | null = null) {
   return useQuery({
-    queryKey: ['panel', 'subjects'],
-    queryFn: fetchSubjects,
+    queryKey: ['panel', 'subjects', organizationId],
+    queryFn: () => fetchSubjects(organizationId),
     staleTime: 5 * 60_000,
+  })
+}
+
+export function useOrganizationDetailQuery(organizationId: number | null) {
+  return useQuery({
+    queryKey: ['panel', 'organizations', 'detail', organizationId ?? 0],
+    queryFn: () => fetchOrganizationDetail(organizationId as number),
+    enabled: organizationId !== null,
   })
 }
 

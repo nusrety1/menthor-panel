@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { PanelMasterPayload, PanelRosterStudentPayload } from '../../types/panel'
 import {
+  fetchRosterStudent,
   addRosterStudent,
   createMaster,
   deleteRosterStudent,
@@ -98,6 +99,14 @@ export function useAddRosterStudentMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['panel'] })
     },
+  })
+}
+
+export function useRosterStudentQuery(studentId: number | null) {
+  return useQuery({
+    queryKey: ['panel', 'roster-student', studentId ?? 0],
+    queryFn: () => fetchRosterStudent(studentId as number),
+    enabled: studentId !== null,
   })
 }
 

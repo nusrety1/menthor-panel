@@ -4,7 +4,8 @@ import { Button } from '../../components/ui/Button'
 import { Input } from '../../components/ui/Input'
 import { Modal } from '../../components/ui/Modal'
 import { normalizeApiError } from '../../lib/api'
-import type { PanelRosterStudent, PanelStudent } from '../../types/panel'
+import type { OrganizationRef, PanelRosterStudent, PanelStudent } from '../../types/panel'
+import { AssignmentClassroomField, useAssignmentClassrooms } from '../classrooms/AssignmentClassroomField'
 import { UserPicker } from '../students/UserPicker'
 import { useAddRosterStudentMutation, useUpdateRosterStudentMutation } from './masters.queries'
 
@@ -18,12 +19,15 @@ type PickedUser = Pick<PanelStudent, 'id' | 'name' | 'email'>
 export function RosterStudentFormModal({
   masterId,
   masterName,
+  masterOrganization = null,
   student,
   presetUser,
   onClose,
 }: {
   masterId: number
   masterName?: string
+  /** The educator's organization: the added student joins it and one of its classrooms. */
+  masterOrganization?: OrganizationRef | null
   student: PanelRosterStudent | null
   presetUser?: PickedUser
   onClose: () => void
@@ -36,6 +40,8 @@ export function RosterStudentFormModal({
   const [name, setName] = useState(student?.name ?? presetUser?.name ?? '')
   const [studentNumber, setStudentNumber] = useState(student?.student_number ?? '')
   const [user, setUser] = useState<PickedUser | null>(student?.user ?? presetUser ?? null)
+  const [classroomId, setClassroomId] = useState<number | null>(null)
+  const classrooms = useAssignmentClassrooms(isCreate ? { id: masterId, organization: masterOrganization } : null)
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -53,6 +59,10 @@ export function RosterStudentFormModal({
       nextErrors.student_number = 'Okul numarası zorunludur.'
     }
 
+    if (isCreate && classrooms.required && classroomId === null) {
+      nextErrors.classroom_id = 'Öğrenciyi kurumdaki bir sınıfa ekleyin.'
+    }
+
     setErrors(nextErrors)
 
     if (Object.keys(nextErrors).length > 0) {
@@ -67,7 +77,7 @@ export function RosterStudentFormModal({
 
     try {
       if (isCreate) {
-        await addMutation.mutateAsync({ masterId, payload })
+        await addMutation.mutateAsync({ masterId, payload: { ...payload, classroom_id: classroomId } })
       } else {
         await updateMutation.mutateAsync({
           studentId: student.id,
@@ -126,6 +136,17 @@ export function RosterStudentFormModal({
             error={errors.student_number}
           />
         </div>
+
+        {isCreate ? (
+          <AssignmentClassroomField
+            id="roster-classroom"
+            master={{ id: masterId, organization: masterOrganization }}
+            classrooms={classrooms}
+            value={classroomId}
+            onChange={setClassroomId}
+            error={errors.classroom_id}
+          />
+        ) : null}
 
         <div className="flex justify-end gap-2 pt-1">
           <Button variant="secondary" onClick={onClose} disabled={isPending}>

@@ -10,7 +10,7 @@ import { SearchInput } from '../../components/ui/SearchInput'
 import { TableWrapper, Td, Th } from '../../components/ui/Table'
 import { PlusIcon } from '../../components/ui/icons'
 import { useUrlFilters } from '../../hooks/useUrlFilters'
-import type { PanelStudent } from '../../types/panel'
+import type { PanelStudent, PanelStudentRow } from '../../types/panel'
 import { formatDate, formatNumber } from '../../utils/format'
 import {
   affiliationLabels,
@@ -22,24 +22,41 @@ import {
   userStatusOptions,
   userStatusTones,
 } from '../../utils/labels'
+import { useClassroomsQuery } from '../classrooms/classrooms.queries'
 import { useOrganizationOptions } from '../organizations/organizations.queries'
 import { CreateStudentModal } from './CreateStudentModal'
 import { StudentQuickViewModal } from './StudentQuickViewModal'
-import { useStudentsQuery } from './students.queries'
+import { StudentRecordModal } from './StudentRecordModal'
+import { useStudentRowsQuery } from './students.queries'
 
-const FILTER_KEYS = ['status', 'education_level', 'affiliation', 'organization_id', 'master_id'] as const
+const FILTER_KEYS = ['account', 'status', 'education_level', 'affiliation', 'organization_id', 'master_id', 'classroom_id'] as const
 
-/** Who the student is attached to: organization, educators, or nobody. */
-export function AffiliationCell({ student }: { student: PanelStudent }) {
+const accountOptions = [
+  { value: 'with', label: 'Uygulama hesabı olanlar' },
+  { value: 'without', label: 'Uygulama hesabı olmayanlar' },
+]
+
+type Opened = { kind: 'account' | 'record'; id: number } | null
+
+/** Who the student is attached to: organization, classrooms, educators, or nobody. */
+export function AffiliationCell({ student }: { student: Pick<PanelStudent, 'organization' | 'masters' | 'classrooms'> }) {
   const masters = student.masters ?? []
+  const classrooms = student.classrooms ?? []
 
-  if (!student.organization && masters.length === 0) {
+  if (!student.organization && masters.length === 0 && classrooms.length === 0) {
     return <Badge>Bağımsız</Badge>
   }
 
   return (
     <div className="flex max-w-60 flex-col items-start gap-1">
       {student.organization ? <Badge tone="brand">{student.organization.name}</Badge> : null}
+      {classrooms.length > 0 ? (
+        <div className="flex flex-wrap gap-1">
+          {classrooms.map((classroom) => (
+            <Badge key={classroom.id}>{classroom.name}</Badge>
+          ))}
+        </div>
+      ) : null}
       {masters.map((master) => (
         <Link
           key={master.roster_id}
@@ -57,7 +74,7 @@ export function AffiliationCell({ student }: { student: PanelStudent }) {
 export function StudentListPage() {
   const filters = useUrlFilters(FILTER_KEYS)
   const { values } = filters
-  const [quickViewId, setQuickViewId] = useState<number | null>(null)
+  const [opened, setOpened] = useState<Opened>(null)
   const [isCreateOpen, setCreateOpen] = useState(false)
 
   const params = useMemo(
@@ -65,19 +82,33 @@ export function StudentListPage() {
       page: filters.page,
       per_page: filters.perPage,
       search: filters.search || undefined,
+      account: values.account === 'with' || values.account === 'without' ? (values.account as 'with' | 'without') : undefined,
       status: values.status || undefined,
       education_level: values.education_level || undefined,
       affiliation: values.affiliation || undefined,
       organization_id: values.organization_id ? Number(values.organization_id) : undefined,
       master_id: values.master_id ? Number(values.master_id) : undefined,
+      classroom_id: values.classroom_id ? Number(values.classroom_id) : undefined,
     }),
     [filters.page, filters.perPage, filters.search, values],
   )
 
-  const { data, isPending, isError, error, isFetching } = useStudentsQuery(params)
+  const { data, isPending, isError, error, isFetching } = useStudentRowsQuery(params)
   const { data: organizations = [] } = useOrganizationOptions()
+  const { data: classroomData } = useClassroomsQuery({
+    page: 1,
+    per_page: 100,
+    organization_id: values.organization_id || undefined,
+  })
+  const classroomOptions = (classroomData?.data ?? []).map((classroom) => ({
+    value: classroom.id,
+    label: classroom.organization && !values.organization_id
+      ? `${classroom.name} · ${classroom.organization.name}`
+      : classroom.name,
+  }))
 
-  const students = data?.data ?? []
+  const students: PanelStudentRow[] = data?.data ?? []
+  const accountOnlyFilter = Boolean(values.status || values.education_level) && values.account !== 'with'
   const paginate = data?.meta?.paginate
 
   return (
@@ -86,7 +117,7 @@ export function StudentListPage() {
         <p className="text-sm text-slate-500">
           {paginate
             ? `${formatNumber(paginate.total)} öğrenci bulundu.`
-            : 'Uygulamayı kullanan tüm öğrenci hesapları: bağımsız olanlar ve bir kuruma ya da eğitimciye bağlı olanlar.'}
+            : 'Uygulama hesapları ve eğitimcilerin listesindeki, henüz uygulama hesabı olmayan öğrenciler.'}
           {isFetching && !isPending ? <span className="ml-2 text-xs text-slate-400">Güncelleniyor…</span> : null}
         </p>
         <Button leftIcon={<PlusIcon />} onClick={() => setCreateOpen(true)}>
@@ -102,9 +133,17 @@ export function StudentListPage() {
       >
         <SearchInput
           id="student-search"
-          placeholder="İsim veya e-posta ara"
+          placeholder="İsim, e-posta veya okul no ara"
           value={filters.searchInput}
           onChange={filters.setSearchInput}
+        />
+        <FilterSelect
+          id="account-filter"
+          label="Uygulama hesabı"
+          allLabel="Hesabı olan ve olmayan"
+          value={values.account}
+          onChange={(value) => filters.setParam('account', value)}
+          options={accountOptions}
         />
         <FilterSelect
           id="affiliation-filter"
@@ -123,6 +162,14 @@ export function StudentListPage() {
           options={organizations.map((organization) => ({ value: organization.id, label: organization.name }))}
         />
         <FilterSelect
+          id="classroom-filter"
+          label="Sınıf"
+          allLabel="Tüm sınıflar"
+          value={values.classroom_id}
+          onChange={(value) => filters.setParam('classroom_id', value)}
+          options={classroomOptions}
+        />
+        <FilterSelect
           id="status-filter"
           label="Durum"
           allLabel="Tüm durumlar"
@@ -132,8 +179,8 @@ export function StudentListPage() {
         />
         <FilterSelect
           id="education-filter"
-          label="Sınıf veya hedef"
-          allLabel="Tüm sınıf/hedefler"
+          label="Seviye veya hedef"
+          allLabel="Tüm seviye/hedefler"
           value={values.education_level}
           onChange={(value) => filters.setParam('education_level', value)}
           options={educationLevelOptions}
@@ -144,6 +191,12 @@ export function StudentListPage() {
           </Button>
         ) : null}
       </FilterBar>
+
+      {accountOnlyFilter ? (
+        <p className="-mt-2 text-xs text-slate-500">
+          Durum ve seviye yalnızca uygulama hesaplarında olduğu için bu filtrelerde hesabı olmayan öğrenciler listelenmez.
+        </p>
+      ) : null}
 
       <Card>
         <ListStatus
@@ -165,8 +218,8 @@ export function StudentListPage() {
                 <tr>
                   <Th>Öğrenci</Th>
                   <Th>Durum</Th>
-                  <Th>Sınıf / Hedef</Th>
-                  <Th>Kurum / Eğitimci</Th>
+                  <Th>Seviye / Hedef</Th>
+                  <Th>Kurum / Sınıf / Eğitimci</Th>
                   <Th className="text-right">Görüşme</Th>
                   <Th className="text-right">Sınav</Th>
                   <Th>Kayıt tarihi</Th>
@@ -174,37 +227,63 @@ export function StudentListPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {students.map((student) => (
-                  <tr
-                    key={student.id}
-                    className="cursor-pointer transition-colors hover:bg-slate-50"
-                    onClick={() => setQuickViewId(student.id)}
-                  >
-                    <Td>
-                      <span className="font-medium text-slate-900">{student.name}</span>
-                      <p className="text-xs text-slate-500">{student.email}</p>
-                    </Td>
-                    <Td>
-                      <Badge tone={userStatusTones[student.status]}>{labelFor(userStatusLabels, student.status)}</Badge>
-                    </Td>
-                    <Td>{labelFor(educationLevelLabels, student.education_level)}</Td>
-                    <Td>
-                      <AffiliationCell student={student} />
-                    </Td>
-                    <Td className="text-right tabular-nums">{formatNumber(student.conversations_count)}</Td>
-                    <Td className="text-right tabular-nums">{formatNumber(student.exams_count)}</Td>
-                    <Td className="whitespace-nowrap text-slate-500">{formatDate(student.created_at)}</Td>
-                    <Td className="text-right whitespace-nowrap">
-                      <Link
-                        to={`/students/${student.id}`}
-                        onClick={(event) => event.stopPropagation()}
-                        className="font-medium text-brand-700 hover:text-brand-800"
-                      >
-                        Profil
-                      </Link>
-                    </Td>
-                  </tr>
-                ))}
+                {students.map((student) =>
+                  student.kind === 'record' ? (
+                    <tr
+                      key={`record-${student.id}`}
+                      className="cursor-pointer transition-colors hover:bg-slate-50"
+                      onClick={() => setOpened({ kind: 'record', id: student.id })}
+                    >
+                      <Td>
+                        <span className="font-medium text-slate-900">{student.name}</span>
+                        <p className="text-xs text-slate-500">Okul no {student.student_number}</p>
+                      </Td>
+                      <Td>
+                        <Badge tone="warning">Uygulama hesabı yok</Badge>
+                      </Td>
+                      <Td className="text-slate-400">—</Td>
+                      <Td>
+                        <AffiliationCell student={student} />
+                      </Td>
+                      <Td className="text-right text-slate-400">—</Td>
+                      <Td className="text-right text-slate-400">—</Td>
+                      <Td className="whitespace-nowrap text-slate-500">{formatDate(student.created_at)}</Td>
+                      <Td className="text-right whitespace-nowrap">
+                        <span className="font-medium text-brand-700">Kayıt</span>
+                      </Td>
+                    </tr>
+                  ) : (
+                    <tr
+                      key={`account-${student.id}`}
+                      className="cursor-pointer transition-colors hover:bg-slate-50"
+                      onClick={() => setOpened({ kind: 'account', id: student.id })}
+                    >
+                      <Td>
+                        <span className="font-medium text-slate-900">{student.name}</span>
+                        <p className="text-xs text-slate-500">{student.email}</p>
+                      </Td>
+                      <Td>
+                        <Badge tone={userStatusTones[student.status]}>{labelFor(userStatusLabels, student.status)}</Badge>
+                      </Td>
+                      <Td>{labelFor(educationLevelLabels, student.education_level)}</Td>
+                      <Td>
+                        <AffiliationCell student={student} />
+                      </Td>
+                      <Td className="text-right tabular-nums">{formatNumber(student.conversations_count)}</Td>
+                      <Td className="text-right tabular-nums">{formatNumber(student.exams_count)}</Td>
+                      <Td className="whitespace-nowrap text-slate-500">{formatDate(student.created_at)}</Td>
+                      <Td className="text-right whitespace-nowrap">
+                        <Link
+                          to={`/students/${student.id}`}
+                          onClick={(event) => event.stopPropagation()}
+                          className="font-medium text-brand-700 hover:text-brand-800"
+                        >
+                          Profil
+                        </Link>
+                      </Td>
+                    </tr>
+                  ),
+                )}
               </tbody>
             </table>
           </TableWrapper>
@@ -212,9 +291,8 @@ export function StudentListPage() {
         </ListStatus>
       </Card>
 
-      {quickViewId !== null ? (
-        <StudentQuickViewModal studentId={quickViewId} onClose={() => setQuickViewId(null)} />
-      ) : null}
+      {opened?.kind === 'account' ? <StudentQuickViewModal studentId={opened.id} onClose={() => setOpened(null)} /> : null}
+      {opened?.kind === 'record' ? <StudentRecordModal recordId={opened.id} onClose={() => setOpened(null)} /> : null}
       {isCreateOpen ? <CreateStudentModal onClose={() => setCreateOpen(false)} /> : null}
     </div>
   )
