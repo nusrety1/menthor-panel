@@ -8,6 +8,7 @@ const TITLES: [prefix: string, title: string][] = [
   ['/masters', 'Eğitimciler'],
   ['/classrooms', 'Sınıflar'],
   ['/calendar', 'Takvim'],
+  ['/assignments', 'Ödevler'],
   ['/subjects', 'Dersler'],
   ['/exams', 'Tüm Sınavlar'],
   ['/questions', 'Tüm Sorular'],

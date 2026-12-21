@@ -451,7 +451,7 @@ export interface PanelClassroomPayload {
 /* ----------------------------------------------------------------- Takvim */
 
 export type CalendarEventType = 'exam' | 'assignment' | 'study_session' | 'activity' | 'holiday' | 'exam_week'
-export type CalendarScope = 'organization' | 'classrooms'
+export type CalendarScope = 'organization' | 'classrooms' | 'students'
 export type CalendarEventStatus = 'scheduled' | 'cancelled'
 
 /** A calendar event; times carry the Europe/Istanbul offset. */
@@ -471,6 +471,8 @@ export interface CalendarEvent {
   subject: OrganizationRef | null
   topics: OrganizationRef[]
   exam: { id: number; title: string } | null
+  /** Set on an assignment's due-date entry: it follows the assignment and is not edited here. */
+  assignment: { id: number; title: string } | null
   created_by: { type: 'master' | 'panel'; id: number; name: string } | null
   can_edit: boolean
   created_at: string | null
@@ -636,4 +638,70 @@ export interface PanelPaper {
   created_at: string | null
   updated_at: string | null
   pages?: PanelPaperPage[]
+}
+
+/* ------------------------------------------------------------- Assignments */
+
+export type AssignmentStatus = 'pending' | 'overdue' | 'submitted' | 'late'
+
+export interface AssignmentFile {
+  id: number
+  kind: 'image' | 'document'
+  name: string
+  mime_type: string | null
+  size: number
+  url: string
+  created_at: string | null
+}
+
+export interface AssignmentQuestion {
+  id: number
+  position: number
+  type: 'multiple_choice' | 'open_ended'
+  type_label: string
+  content: string
+  options: { key: string; text: string }[]
+  answer_key?: string | null
+}
+
+export interface AssignmentSubmission {
+  id: number
+  student: { id: number; name?: string; student_number?: string }
+  status: AssignmentStatus
+  status_label: string
+  is_late: boolean
+  content: string | null
+  answers: { question_id: number; answer: string | null; is_correct?: boolean | null }[]
+  files: AssignmentFile[]
+  submitted_at: string
+  updated_at: string
+}
+
+export interface AssignmentRecipient {
+  id: number
+  name: string
+  student_number: string
+  has_account: boolean
+  status: AssignmentStatus
+  status_label: string
+  submission: AssignmentSubmission | null
+}
+
+/** `AssignmentResource` (staff view). Lists carry the summary; the detail adds content and recipients. */
+export interface PanelAssignment {
+  id: number
+  title: string
+  description: string | null
+  due_at: string
+  is_past_due: boolean
+  subject: OrganizationRef | null
+  master: { id: number; name: string } | null
+  organization: OrganizationRef | null
+  students_count?: number
+  submissions_count?: number
+  attachments?: AssignmentFile[]
+  questions?: AssignmentQuestion[]
+  students?: AssignmentRecipient[]
+  created_at: string | null
+  updated_at: string | null
 }

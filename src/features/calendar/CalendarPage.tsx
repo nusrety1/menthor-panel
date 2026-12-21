@@ -1,3 +1,4 @@
+import { AssignmentDetailModal } from '../assignments/AssignmentDetailModal'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Alert } from '../../components/ui/Alert'
@@ -52,6 +53,10 @@ export function CalendarPage() {
 
   const [editing, setEditing] = useState<Editing>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  // An assignment's due date follows the assignment: it opens the homework, not the event form.
+  const [openAssignmentId, setOpenAssignmentId] = useState<number | null>(null)
+  const openEvent = (event: CalendarEvent) =>
+    event.assignment ? setOpenAssignmentId(event.assignment.id) : setEditing({ event, date: event.starts_at.slice(0, 10) })
   const [exportError, setExportError] = useState<string | null>(null)
   const [exporting, setExporting] = useState(false)
 
@@ -217,10 +222,10 @@ export function CalendarPage() {
             today={today}
             events={events}
             onDayClick={(day) => setEditing({ event: null, date: day })}
-            onEventClick={(event) => setEditing({ event, date: event.starts_at.slice(0, 10) })}
+            onEventClick={openEvent}
           />
         ) : (
-          <EventList events={events} onEventClick={(event) => setEditing({ event, date: event.starts_at.slice(0, 10) })} />
+          <EventList events={events} onEventClick={openEvent} />
         )}
       </Card>
 
@@ -232,6 +237,9 @@ export function CalendarPage() {
         <CalendarEventFormModal event={editing.event} initialDate={editing.date} onClose={() => setEditing(null)} />
       ) : null}
       {settingsOpen ? <CalendarSettingsModal onClose={() => setSettingsOpen(false)} /> : null}
+      {openAssignmentId !== null ? (
+        <AssignmentDetailModal assignmentId={openAssignmentId} onClose={() => setOpenAssignmentId(null)} />
+      ) : null}
     </div>
   )
 }
@@ -266,6 +274,8 @@ function EventList({ events, onEventClick }: { events: CalendarEvent[]; onEventC
                       <Badge>{event.type_label}</Badge>
                       {event.scope === 'organization' ? (
                         <Badge tone="brand">Tüm kurum</Badge>
+                      ) : event.scope === 'students' ? (
+                        <Badge tone="warning">Ödev · {event.created_by?.name ?? 'Eğitimci'}</Badge>
                       ) : (
                         event.classrooms.map((classroom) => <Badge key={classroom.id}>{classroom.name}</Badge>)
                       )}

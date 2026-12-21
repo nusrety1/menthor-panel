@@ -3,6 +3,7 @@ import { AppLayout } from './components/layout/AppLayout'
 import { LoginPage } from './features/auth/LoginPage'
 import { ProtectedRoute } from './features/auth/ProtectedRoute'
 import { AccountListPage } from './features/accounts/AccountListPage'
+import { AssignmentListPage } from './features/assignments/AssignmentListPage'
 import { ExamListPage } from './features/content/ExamListPage'
 import { QuestionListPage } from './features/content/QuestionListPage'
 import { CalendarPage } from './features/calendar/CalendarPage'
@@ -30,6 +31,7 @@ export function App() {
         <Route index element={<Navigate to="/dashboard" replace />} />
         <Route path="dashboard" element={<DashboardPage />} />
         <Route path="calendar" element={<CalendarPage />} />
+        <Route path="assignments" element={<AssignmentListPage />} />
         <Route path="classrooms" element={<ClassroomListPage />} />
         <Route path="subjects" element={<SubjectsPage />} />
         <Route path="students" element={<StudentListPage />} />

@@ -248,3 +248,13 @@ export function CalendarIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+export function ClipboardIcon({ className }: IconProps) {
+  return (
+    <svg className={cn('size-4', className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1Z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M16 5h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h2" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="m9 13 2 2 4-4" />
+    </svg>
+  )
+}
