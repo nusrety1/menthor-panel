@@ -39,6 +39,14 @@ export const educationLevelLabels: Record<EducationLevel, string> = {
   'kpss-ortaogretim': 'KPSS Ortaöğretim',
   'kpss-lisans': 'KPSS Lisans',
   dgs: 'DGS',
+  ekpss: 'EKPSS',
+  'meb-ags': 'MEB-AGS',
+  msu: 'MSÜ',
+  ales: 'ALES',
+  dhbt: 'DHBT',
+  'dib-mbsts': 'DİB-MBSTS',
+  'yds-ingilizce': 'YDS (İngilizce)',
+  'yokdil-ingilizce': 'YÖKDİL (İngilizce)',
 }
 
 export const educationLevelOptions: { value: EducationLevel; label: string }[] = (

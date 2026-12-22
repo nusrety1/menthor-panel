@@ -15,6 +15,14 @@ export type EducationLevel =
   | 'kpss-ortaogretim'
   | 'kpss-lisans'
   | 'dgs'
+  | 'ekpss'
+  | 'meb-ags'
+  | 'msu'
+  | 'ales'
+  | 'dhbt'
+  | 'dib-mbsts'
+  | 'yds-ingilizce'
+  | 'yokdil-ingilizce'
 
 export type MasteryLevel = 'novice' | 'developing' | 'proficient' | 'mastered'
 
