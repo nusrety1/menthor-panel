@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { AccountStatus } from '../../components/ui/AccountStatus'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
@@ -11,7 +12,7 @@ import { TableWrapper, Td, Th } from '../../components/ui/Table'
 import { PlusIcon } from '../../components/ui/icons'
 import { useUrlFilters } from '../../hooks/useUrlFilters'
 import { formatDate, formatNumber } from '../../utils/format'
-import { labelFor, userStatusLabels, userStatusOptions, userStatusTones } from '../../utils/labels'
+import { userStatusOptions } from '../../utils/labels'
 import { useAuth } from '../auth/useAuth'
 import { organizationFilterId, useOrganizationOptions, useSubjectOptions } from '../organizations/organizations.queries'
 import { MasterFormModal } from './MasterFormModal'
@@ -147,7 +148,7 @@ export function MasterListPage() {
                       </div>
                     </Td>
                     <Td>
-                      <Badge tone={userStatusTones[master.status]}>{labelFor(userStatusLabels, master.status)}</Badge>
+                      <AccountStatus status={master.status} emailVerifiedAt={master.email_verified_at} />
                     </Td>
                     <Td>{master.organization?.name ?? <span className="text-slate-400">Bağımsız</span>}</Td>
                     <Td>

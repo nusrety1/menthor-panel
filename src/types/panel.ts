@@ -338,6 +338,7 @@ export interface PanelMaster {
   students_count?: number
   papers_count?: number
   exams_count?: number
+  email_verified_at: string | null
   created_at: string | null
   updated_at: string | null
 }

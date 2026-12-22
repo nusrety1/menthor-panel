@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { AccountStatus } from '../../components/ui/AccountStatus'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
@@ -18,9 +19,7 @@ import {
   educationLevelOptions,
   labelFor,
   optionsOf,
-  userStatusLabels,
   userStatusOptions,
-  userStatusTones,
 } from '../../utils/labels'
 import { useClassroomsQuery } from '../classrooms/classrooms.queries'
 import { useAuth } from '../auth/useAuth'
@@ -267,7 +266,7 @@ export function StudentListPage() {
                         <p className="text-xs text-slate-500">{student.email}</p>
                       </Td>
                       <Td>
-                        <Badge tone={userStatusTones[student.status]}>{labelFor(userStatusLabels, student.status)}</Badge>
+                        <AccountStatus status={student.status} emailVerifiedAt={student.email_verified_at} />
                       </Td>
                       <Td>{labelFor(educationLevelLabels, student.education_level)}</Td>
                       <Td>

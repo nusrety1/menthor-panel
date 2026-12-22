@@ -125,6 +125,7 @@ export function MasterDetailPage() {
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-lg font-semibold text-slate-900">{master.name}</h2>
               <Badge tone={userStatusTones[master.status]}>{labelFor(userStatusLabels, master.status)}</Badge>
+              {master.email_verified_at ? null : <Badge tone="warning">E-posta doğrulanmadı</Badge>}
               <Badge tone={master.organization ? 'brand' : 'neutral'}>{master.organization?.name ?? 'Bağımsız'}</Badge>
             </div>
             <p className="mt-0.5 text-sm text-slate-500">

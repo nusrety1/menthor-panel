@@ -176,6 +176,11 @@ export function EditStudentModal({
             </option>
           ))}
         </Select>
+        {student.email_verified_at ? null : (
+          <p className="-mt-2 text-xs text-slate-500">
+            E-postası doğrulanmadığı için hesap pasif. “Aktif” seçersen e-posta da doğrulanmış sayılır.
+          </p>
+        )}
 
         <Select
           id="edit-organization"

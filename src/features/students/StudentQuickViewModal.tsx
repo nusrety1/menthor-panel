@@ -37,6 +37,7 @@ export function StudentQuickViewModal({ studentId, onClose }: { studentId: numbe
           <div className="space-y-5">
             <div className="flex flex-wrap gap-1.5">
               <Badge tone={userStatusTones[student.status]}>{labelFor(userStatusLabels, student.status)}</Badge>
+              {student.email_verified_at ? null : <Badge tone="warning">E-posta doğrulanmadı</Badge>}
               {student.organization ? <Badge tone="brand">{student.organization.name}</Badge> : null}
               {student.classrooms.map((classroom) => (
                 <Badge key={classroom.id}>Sınıf: {classroom.name}</Badge>

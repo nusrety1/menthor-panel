@@ -215,13 +215,20 @@ export function MasterFormModal({
               </>
             )}
           </Select>
-          <Select id="master-status" label="Durum" error={errors.status?.message} {...register('status')}>
-            {userStatusOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
+          <div>
+            <Select id="master-status" label="Durum" error={errors.status?.message} {...register('status')}>
+              {userStatusOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+            {master && !master.email_verified_at ? (
+              <p className="mt-1 text-xs text-slate-500">
+                E-postası doğrulanmadığı için hesap pasif. “Aktif” seçersen e-posta da doğrulanmış sayılır.
+              </p>
+            ) : null}
+          </div>
           <Select id="master-gender" label="Cinsiyet" {...register('gender')}>
             <option value="">Belirtilmedi</option>
             {optionsOf(masterGenderLabels).map((option) => (
