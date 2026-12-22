@@ -13,6 +13,7 @@ import {
   LayersIcon,
   LogoutIcon,
   QuestionIcon,
+  RouteIcon,
   ShieldIcon,
   UsersIcon,
 } from '../ui/icons'
@@ -27,6 +28,7 @@ const navigation = [
   { to: '/students', label: 'Öğrenciler', icon: UsersIcon, superOnly: false },
   { to: '/exams', label: 'Tüm Sınavlar', icon: DocumentIcon, superOnly: false },
   { to: '/questions', label: 'Tüm Sorular', icon: QuestionIcon, superOnly: false },
+  { to: '/roadmaps', label: 'Yol Haritaları', icon: RouteIcon, superOnly: true },
   { to: '/organizations', label: 'Kurumlar', icon: BuildingIcon, superOnly: true },
   { to: '/accounts', label: 'Panel Kullanıcıları', icon: ShieldIcon, superOnly: true },
 ] as const

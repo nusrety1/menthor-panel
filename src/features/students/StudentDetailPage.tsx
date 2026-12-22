@@ -318,6 +318,11 @@ export function StudentDetailPage() {
                         <Badge tone={masteryLevelTones[item.level]}>
                           {labelFor(masteryLevelLabels, item.level)}
                         </Badge>
+                        {item.completed_at ? (
+                          <p className="mt-1 text-xs font-medium text-emerald-700">
+                            Tamamlandı · {formatDate(item.completed_at)}
+                          </p>
+                        ) : null}
                       </Td>
                       <Td className="text-right tabular-nums">
                         {formatNumber(item.evaluations_count)}

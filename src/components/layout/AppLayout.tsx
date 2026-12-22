@@ -12,6 +12,7 @@ const TITLES: [prefix: string, title: string][] = [
   ['/subjects', 'Dersler'],
   ['/exams', 'Tüm Sınavlar'],
   ['/questions', 'Tüm Sorular'],
+  ['/roadmaps', 'Yol Haritaları'],
   ['/organizations', 'Kurumlar'],
   ['/accounts', 'Panel Kullanıcıları'],
 ]

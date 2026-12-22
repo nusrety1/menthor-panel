@@ -126,6 +126,8 @@ export interface PanelStudentTopicMastery {
   level: MasteryLevel
   evaluations_count: number
   error_breakdown: Record<ErrorReason, number> | null
+  /** When the student passed the topic's final exam; null while in progress. */
+  completed_at: string | null
   last_evaluated_at: string | null
 }
 
@@ -705,4 +707,66 @@ export interface PanelAssignment {
   students?: AssignmentRecipient[]
   created_at: string | null
   updated_at: string | null
+}
+
+/* ---------------------------------------------------------------- Roadmaps */
+
+export type RoadmapPace = 'behind' | 'on_track' | 'ahead' | 'completed' | 'finished'
+
+export interface RoadmapProgress {
+  pace: RoadmapPace
+  pace_label: string
+  message: string
+  weeks_behind: number
+  weeks_ahead: number
+  percent: number
+  /** The share the plan expects to be done by now. */
+  planned_percent: number
+  topics_total: number
+  topics_done: number
+  sections: {
+    name: string
+    topics_total: number
+    topics_done: number
+    percent: number
+    weeks_behind: number
+    current_topic: string | null
+    expected_topic: string | null
+  }[]
+}
+
+export interface RoadmapWeek {
+  number: number
+  phase: 'study' | 'revision'
+  state: 'done' | 'missed' | 'current' | 'upcoming'
+  starts_on: string
+  ends_on: string
+  items: { id: number; topic: { id: number; name: string }; section: string; minutes: number; completed_at: string | null }[]
+}
+
+/** `RoadmapResource`: a student's weekly plan for an exam. `weeks` comes with the detail only. */
+export interface PanelRoadmap {
+  id: number
+  exam: { id: number; name: string }
+  user?: { id: number; name: string; email: string; organization: OrganizationRef | null }
+  target_date: string
+  days_left: number
+  total_weeks: number
+  current_week: number
+  progress: RoadmapProgress
+  weeks?: RoadmapWeek[]
+}
+
+/** An official exam with its stored curriculum. */
+export interface PanelRoadmapExam {
+  id: number
+  name: string
+  question_count: number
+  duration_minutes: number
+  topics_count: number
+  total_minutes: number
+  roadmaps_count: number
+  source_url: string | null
+  dates: { date: string; label: string }[]
+  sections: { name: string; question_count: number; topics: { id: number; name: string; minutes: number }[] }[]
 }

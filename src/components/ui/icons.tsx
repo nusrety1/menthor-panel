@@ -258,3 +258,13 @@ export function ClipboardIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+export function RouteIcon({ className }: IconProps) {
+  return (
+    <svg className={cn('size-4', className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+      <circle cx="6" cy="19" r="2.5" />
+      <circle cx="18" cy="5" r="2.5" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M15.5 5H9a3.5 3.5 0 0 0 0 7h6a3.5 3.5 0 0 1 0 7H8.5" />
+    </svg>
+  )
+}
