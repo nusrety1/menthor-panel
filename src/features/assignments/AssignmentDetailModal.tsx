@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Badge, type BadgeTone } from '../../components/ui/Badge'
+import { QuestionText } from '../../components/ui/QuestionText'
 import { ListStatus } from '../../components/ui/ListStatus'
 import { Modal } from '../../components/ui/Modal'
 import type { AssignmentFile, AssignmentQuestion, AssignmentRecipient, AssignmentStatus } from '../../types/panel'
@@ -149,7 +150,7 @@ function Question({ question, index }: { question: AssignmentQuestion; index: nu
         <span className="font-semibold text-slate-900">{index + 1}.</span>
         <Badge>{question.type_label}</Badge>
       </p>
-      <p className="whitespace-pre-wrap text-slate-800">{question.content}</p>
+      <QuestionText className="text-slate-800" content={question.content} />
       {question.options.length ? (
         <ul className="space-y-1">
           {question.options.map((option) => (
@@ -161,7 +162,7 @@ function Question({ question, index }: { question: AssignmentQuestion; index: nu
               )}
             >
               <span className="font-semibold">{option.key})</span>
-              <span>{option.text}</span>
+              <QuestionText className="flex-1" content={option.text} />
             </li>
           ))}
         </ul>

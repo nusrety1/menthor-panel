@@ -1,4 +1,5 @@
 import { Badge } from '../../components/ui/Badge'
+import { QuestionText } from '../../components/ui/QuestionText'
 import type { PanelQuestionFields } from '../../types/panel'
 import { cn } from '../../utils/cn'
 import {
@@ -40,7 +41,7 @@ export function QuestionView({
         <span className="ml-auto text-xs text-slate-400">{question.points} puan</span>
       </div>
 
-      <p className="text-sm whitespace-pre-line text-slate-800">{question.content}</p>
+      <QuestionText className="text-sm text-slate-800" content={question.content} />
 
       <ul className="space-y-1.5">
         {question.options.map((option) => {
@@ -59,7 +60,7 @@ export function QuestionView({
               )}
             >
               <span className="font-semibold">{option.id})</span>
-              <span className="flex-1 whitespace-pre-line">{option.text}</span>
+              <QuestionText className="flex-1" content={option.text} />
               {isCorrect ? <span className="text-xs font-medium">Doğru cevap</span> : null}
               {isChosen ? (
                 <span className="text-xs font-medium">{isCorrect ? '· Öğrencinin cevabı' : 'Öğrencinin cevabı'}</span>
@@ -75,8 +76,8 @@ export function QuestionView({
 
       {question.explanation ? (
         <div className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
-          <span className="font-medium text-slate-700">Açıklama: </span>
-          {question.explanation}
+          <span className="font-medium text-slate-700">Açıklama</span>
+          <QuestionText content={question.explanation} />
         </div>
       ) : null}
     </div>
