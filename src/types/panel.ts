@@ -759,6 +759,11 @@ export interface PanelRoadmap {
   user?: { id: number; name: string; email: string; organization: OrganizationRef | null }
   target_date: string
   days_left: number
+  /** The student's time for this exam; null on plans made before it was asked. */
+  daily_minutes: number | null
+  study_days: number | null
+  /** Share of the recommended time the open topics get. */
+  topic_time_percent: number
   total_weeks: number
   current_week: number
   progress: RoadmapProgress

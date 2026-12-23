@@ -42,6 +42,16 @@ export function RoadmapDetailModal({ roadmapId, onClose }: { roadmapId: number; 
               </span>
               <span>Hedef: {formatDate(roadmap.target_date)}</span>
               <span>{roadmap.days_left} gün kaldı</span>
+              <span>
+                {roadmap.daily_minutes
+                  ? `Günde ${(roadmap.daily_minutes / 60).toLocaleString('tr-TR')} saat, haftada ${roadmap.study_days} gün`
+                  : 'Çalışma süresi girilmemiş'}
+              </span>
+              {roadmap.daily_minutes ? (
+                <span className={roadmap.topic_time_percent < 50 ? 'font-medium text-amber-700' : undefined}>
+                  Konulara önerilen sürenin %{roadmap.topic_time_percent} kadarı ayrıldı
+                </span>
+              ) : null}
             </div>
 
             <section>
