@@ -14,6 +14,7 @@ const TITLES: [prefix: string, title: string][] = [
   ['/questions', 'Tüm Sorular'],
   ['/roadmaps', 'Yol Haritaları'],
   ['/organizations', 'Kurumlar'],
+  ['/menthorq', 'MenthorQ Yetenekleri'],
   ['/accounts', 'Panel Kullanıcıları'],
 ]
 

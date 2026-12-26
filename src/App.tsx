@@ -8,6 +8,7 @@ import { ExamListPage } from './features/content/ExamListPage'
 import { QuestionListPage } from './features/content/QuestionListPage'
 import { CalendarPage } from './features/calendar/CalendarPage'
 import { ClassroomListPage } from './features/classrooms/ClassroomListPage'
+import { CapabilityListPage } from './features/menthorq/CapabilityListPage'
 import { RoadmapListPage } from './features/roadmaps/RoadmapListPage'
 import { SubjectsPage } from './features/subjects/SubjectsPage'
 import { DashboardPage } from './features/dashboard/DashboardPage'
@@ -42,6 +43,7 @@ export function App() {
         <Route path="exams" element={<ExamListPage />} />
         <Route path="questions" element={<QuestionListPage />} />
         <Route path="roadmaps" element={<RoadmapListPage />} />
+        <Route path="menthorq" element={<CapabilityListPage />} />
         <Route path="organizations" element={<OrganizationListPage />} />
         <Route path="accounts" element={<AccountListPage />} />
       </Route>

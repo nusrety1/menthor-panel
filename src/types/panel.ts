@@ -783,3 +783,68 @@ export interface PanelRoadmapExam {
   dates: { date: string; label: string }[]
   sections: { name: string; question_count: number; topics: { id: number; name: string; minutes: number }[] }[]
 }
+
+/** Whom a MenthorQ capability is open to. */
+export type CapabilityRole = 'student' | 'educator'
+
+export interface CapabilityParameter {
+  name: string
+  label: string
+  type: 'text' | 'texts' | 'integer' | 'boolean' | 'date'
+  enum: string[] | null
+  min: number | null
+  max: number | null
+  description: string
+  default_description: string
+  default: string | number | null
+  must_ask: boolean
+  can_have_default: boolean
+  can_must_ask: boolean
+}
+
+export interface Capability {
+  key: string
+  /** `built_in`: written in code; `custom`: composed in the panel. */
+  type: 'built_in' | 'custom'
+  kind: 'read' | 'action' | null
+  name: string
+  description: string
+  instructions: string | null
+  roles: CapabilityRole[]
+  /** The widest set the code allows; null for composed ones, where the sources decide. */
+  allowed_roles: CapabilityRole[] | null
+  is_active: boolean
+  is_customized: boolean
+  sources: string[]
+  parameters: CapabilityParameter[]
+  updated_at: string | null
+  updated_by: string | null
+}
+
+export interface CapabilityPayload {
+  name: string
+  description: string
+  instructions: string | null
+  roles: CapabilityRole[]
+  is_active: boolean
+  parameters?: Record<string, { description: string; default: string | number | null; must_ask: boolean }>
+  sources?: string[]
+}
+
+export type CapabilitySnapshot = Pick<Capability, 'name' | 'description' | 'instructions' | 'roles' | 'sources' | 'is_active'> & {
+  parameters: Record<string, { description?: string; default?: string | number; must_ask?: boolean }>
+}
+
+export interface CapabilityRevision {
+  id: number
+  event: 'created' | 'updated' | 'reset' | 'deleted'
+  changed_by: string | null
+  before: CapabilitySnapshot | null
+  after: CapabilitySnapshot | null
+  created_at: string | null
+}
+
+export interface CapabilityRehearsal {
+  reply: string
+  calls: { key: string; name: string; input: Record<string, unknown> }[]
+}

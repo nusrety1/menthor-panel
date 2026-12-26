@@ -15,6 +15,7 @@ import {
   QuestionIcon,
   RouteIcon,
   ShieldIcon,
+  SparklesIcon,
   UsersIcon,
 } from '../ui/icons'
 
@@ -29,6 +30,7 @@ const navigation = [
   { to: '/exams', label: 'Tüm Sınavlar', icon: DocumentIcon, superOnly: false },
   { to: '/questions', label: 'Tüm Sorular', icon: QuestionIcon, superOnly: false },
   { to: '/roadmaps', label: 'Yol Haritaları', icon: RouteIcon, superOnly: true },
+  { to: '/menthorq', label: 'MenthorQ Yetenekleri', icon: SparklesIcon, superOnly: true },
   { to: '/organizations', label: 'Kurumlar', icon: BuildingIcon, superOnly: true },
   { to: '/accounts', label: 'Panel Kullanıcıları', icon: ShieldIcon, superOnly: true },
 ] as const

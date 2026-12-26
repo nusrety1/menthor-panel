@@ -268,3 +268,12 @@ export function RouteIcon({ className }: IconProps) {
     </svg>
   )
 }
+
+export function SparklesIcon({ className }: IconProps) {
+  return (
+    <svg className={cn('size-4', className)} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M10 4.5 11.7 9.8 17 11.5l-5.3 1.7L10 18.5l-1.7-5.3L3 11.5l5.3-1.7L10 4.5Z" />
+      <path strokeLinecap="round" strokeLinejoin="round" d="M18.5 3v4M16.5 5h4M19 16.5v4M17 18.5h4" />
+    </svg>
+  )
+}
