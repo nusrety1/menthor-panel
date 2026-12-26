@@ -20,6 +20,8 @@ const languageLabels: Record<ContentLanguage, string> = {
   ar: 'Arapça (Türkçe anlatım, Arapça örnekler)',
 }
 
+const grades = Array.from({ length: 8 }, (_, index) => ({ value: `grade_${index + 5}`, label: `${index + 5}. sınıf` }))
+
 const normalize = (value: string) => value.toLocaleLowerCase('tr')
 
 type FieldErrors = Record<string, string>
@@ -150,6 +152,7 @@ function SubjectFormModal({
   const [name, setName] = useState(subject?.name ?? '')
   const [description, setDescription] = useState(subject?.description ?? '')
   const [language, setLanguage] = useState<ContentLanguage>(subject?.language ?? 'tr')
+  const [levels, setLevels] = useState<string[]>(subject?.education_levels ?? grades.map((grade) => grade.value))
   const [icon, setIcon] = useState(subject?.icon ?? '')
   const [sortOrder, setSortOrder] = useState(subject ? String(subject.sort_order) : '')
   const [isActive, setActive] = useState(subject?.is_active ?? true)
@@ -172,6 +175,7 @@ function SubjectFormModal({
           name: name.trim(),
           description: description.trim() === '' ? null : description.trim(),
           language,
+          education_levels: grades.filter((grade) => levels.includes(grade.value)).map((grade) => grade.value),
           icon: icon.trim() === '' ? null : icon.trim(),
           ...(sortOrder.trim() === '' ? {} : { sort_order: Number(sortOrder) }),
           is_active: isActive,
@@ -243,6 +247,28 @@ function SubjectFormModal({
             error={errors.sort_order}
           />
         </div>
+        <fieldset>
+          <legend className="text-sm font-medium text-slate-700">Okulda okutulduğu sınıflar</legend>
+          <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {grades.map((grade) => (
+              <label key={grade.value} className="flex items-center gap-2 text-sm text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={levels.includes(grade.value)}
+                  onChange={(event) =>
+                    setLevels((current) => (event.target.checked ? [...current, grade.value] : current.filter((value) => value !== grade.value)))
+                  }
+                />
+                {grade.label}
+              </label>
+            ))}
+          </div>
+          {errors.education_levels ? <p className="mt-1.5 text-xs text-red-600">{errors.education_levels}</p> : null}
+          <p className="mt-1.5 text-xs text-slate-500">
+            MenthorQ, öğrenciye sınav oluştururken yalnızca sınıfının derslerini gösterir. YKS, LGS, KPSS gibi sınavlara hazırlananların
+            dersleri sınavın kendi planından gelir. Yalnızca resmi sınavlarda olan dersler için hiçbirini işaretlemeyin.
+          </p>
+        </fieldset>
         <Input
           id="subject-icon"
           label="Simge (isteğe bağlı)"

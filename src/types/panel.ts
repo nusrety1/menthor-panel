@@ -280,6 +280,8 @@ export interface PanelSubjectAdmin {
   /** Scope note the AI receives: what the subject covers, at which level. */
   description: string | null
   language: ContentLanguage
+  /** Grades that have it at school (`grade_5`…`grade_12`); null: every grade, []: official exams only. */
+  education_levels: string[] | null
   icon: string | null
   sort_order: number
   is_active: boolean
@@ -293,6 +295,7 @@ export interface PanelSubjectPayload {
   name: string
   description: string | null
   language: ContentLanguage
+  education_levels: string[] | null
   icon: string | null
   sort_order?: number
   is_active: boolean
